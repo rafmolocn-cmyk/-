@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCool Home | Презентация CoolBrain X1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/index.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .gradient-text { background: linear-gradient(to right, #38bdf8, #818cf8); -webkit-background-clip: text; color: transparent; }
+        .fade-up { animation: fadeUp 0.8s ease-out forwards; opacity: 0; transform: translateY(30px); }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center font-bold text-white">S</div>
+                <span class="font-bold text-lg tracking-wide text-white">SmartCool Home</span>
+            </div>
+            <div class="hidden md:flex gap-6 text-sm font-medium text-slate-400">
+                <a href="#analysis" class="hover:text-sky-400 transition">Анализ</a>
+                <a href="#presentation" class="hover:text-sky-400 transition">Презентация</a>
+                <a href="#objections" class="hover:text-sky-400 transition">Возражения</a>
+                <a href="#deal" class="hover:text-sky-400 transition">Сделка</a>
+                <a href="#after-sales" class="hover:text-sky-400 transition">Сервис</a>
+            </div>
+            <a href="#contact" class="bg-white text-slate-900 px-4 py-2 rounded-lg text-sm font-bold hover:bg-slate-200 transition">Предзаказ</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="min-h-screen pt-32 pb-20 px-4 flex items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-sky-900/20 via-slate-950 to-slate-950"></div>
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-bold tracking-widest uppercase mb-6 fade-up">Умная бытовая техника • B2C</span>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-6 leading-tight fade-up delay-1">
+                Ваш личный <span class="gradient-text">шеф-продюсер</span><br>на кухне
+            </h1>
+            <p class="text-lg md:text-xl text-slate-400 max-w-3xl mx-auto mb-10 fade-up delay-2">
+                Инновационный холодильник с ИИ <b>CoolBrain X1</b>. Забудьте о просроченных продуктах, экономьте до 30% бюджета на еду и тратьте на ужин всего 2 минуты.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center fade-up delay-3">
+                <a href="#deal" class="px-8 py-4 bg-sky-500 hover:bg-sky-600 text-white rounded-xl font-bold transition shadow-lg shadow-sky-500/20">Оформить заказ</a>
+                <a href="#presentation" class="px-8 py-4 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition border border-slate-700">Демонстрация</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analysis (Stage 1 & 2) -->
+    <section id="analysis" class="py-20 px-4 bg-slate-900">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Как мы нашли вас?</h2>
+                <p class="text-slate-400">Мы используем передовые методы анализа данных для поиска тех, кто действительно нуждается в нашем продукте.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-16">
+                <div class="p-6 rounded-2xl glass">
+                    <div class="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center text-red-400 mb-4">
+                        <i data-lucide="heart-crack" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Партнёрство с Яндекс.Едой</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Агрегаторы передают нам профили клиентов, которые жалуются: «опять заказал слишком много» или «срок вышел».
+                    </p>
+                </div>
+                <div class="p-6 rounded-2xl glass">
+                    <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center text-purple-400 mb-4">
+                        <i data-lucide="instagram" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Таргетинг в соцсетях</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Реклама в каналах «Мамы Онлайн» и подкастах. «Устали выбрасывать продукты? Умный холодильник не даст забыть про творог».
+                    </p>
+                </div>
+                <div class="p-6 rounded-2xl glass">
+                    <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center text-blue-400 mb-4">
+                        <i data-lucide="message-square" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Локальные сообщества</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Анализ чатов ЖК. 60% соседей жалуются на просрочку. Мы точно знаем, что проблема актуальна для вашего дома.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/50 rounded-2xl border border-slate-700 p-8">
+                <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+                    <i data-lucide="search" class="w-5 h-5 text-sky-400"></i>
+                    Подготовка к контакту
+                </h3>
+                <p class="text-slate-400 mb-4">
+                    Перед встречей мы изучили ваш профиль: вы любите готовить, но жалуетесь, что дети не едят овощи, и что творог часто плесневеет в глубине. 
+                    Анализ чеков из «Евроопт» и «Соседей» показал высокий % скоропорта. 
+                    Мы подготовили расчёт: сейчас вы теряете <span class="text-red-400 font-bold">15%</span> бюджета на еду. CoolBrain X1 сэкономит вам до <span class="text-green-400 font-bold">30%</span>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Presentation / Demo (Stage 3) -->
+    <section id="presentation" class="py-20 px-4 bg-slate-950">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-sky-400 font-semibold tracking-wider text-sm uppercase">Демонстрация</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mt-2 mb-6">CoolBrain X1: Свойства → Выгоды</h2>
+                    
+                    <div class="space-y-6 mt-8">
+                        <div class="flex gap-4">
+                            <div class="shrink-0 w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center text-sky-400 font-bold border border-slate-700">1</div>
+                            <div>
+                                <h4 class="text-lg font-bold text-white">Встроенный сканер и камера</h4>
+                                <p class="text-slate-400 text-sm mt-1">Автоматическое сканирование при закрытии дверцы. Выгода: всегда знаете, что есть, даже из магазина.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="shrink-0 w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center text-sky-400 font-bold border border-slate-700">2</div>
+                            <div>
+                                <h4 class="text-lg font-bold text-white">Отслеживание сроков годности</h4>
+                                <p class="text-slate-400 text-sm mt-1">Push-уведомление за день до просрочки. Выгода: экономия до 30% бюджета на еду и здоровье.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="shrink-0 w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center text-sky-400 font-bold border border-slate-700">3</div>
+                            <div>
+                                <h4 class="text-lg font-bold text-white">ИИ-повар</h4>
+                                <p class="text-slate-400 text-sm mt-1">5-10 рецептов на основе содержимого. Выгода: планирование ужина за 2 минуты вместо часа.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="shrink-0 w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center text-sky-400 font-bold border border-slate-700">4</div>
+                            <div>
+                                <h4 class="text-lg font-bold text-white">Синхронизация</h4>
+                                <p class="text-slate-400 text-sm mt-1">Удалённый просмотр запасов. Предупреждения о выходе сроков. Класс энергопотребления А+++.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="aspect-square rounded-3xl bg-gradient-to-br from-sky-500/10 to-indigo-500/10 border border-slate-800 p-6 flex items-center justify-center relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoNTYsIDE4OSwgMjQ4LCAwLjEpIi8+PC9zdmc+')] opacity-50"></div>
+                        <div class="text-center z-10">
+                            <i data-lucide="smartphone" class="w-24 h-24 text-sky-500 mx-auto mb-4 drop-shadow-[0_0_20px_rgba(14,165,233,0.5)]"></i>
+                            <div class="inline-block bg-slate-900 px-4 py-2 rounded-lg border border-slate-700">
+                                <p class="text-xs text-slate-500">Статус системы</p>
+                                <p class="text-green-400 font-bold">• Всё работает</p>
+                            </div>
+                        </div>
+                        <!-- Floating Elements -->
+                        <div class="absolute top-10 right-10 bg-slate-800 p-3 rounded-lg border border-slate-700 shadow-xl animate-bounce" style="animation-duration: 3s;">
+                            <p class="text-xs text-white font-bold">⏰ Срок: Молоко</p>
+                            <p class="text-xs text-yellow-400">Осталось 1 день</p>
+                        </div>
+                        <div class="absolute bottom-10 left-10 bg-slate-800 p-3 rounded-lg border border-slate-700 shadow-xl animate-bounce" style="animation-duration: 4s;">
+                            <p class="text-xs text-white font-bold">🥗 Рецепт</p>
+                            <p class="text-xs text-sky-400">Курица + Помидоры</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Objections (Stage 5) -->
+    <section id="objections" class="py-20 px-4 bg-slate-900">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-2 text-center">Честные ответы на возражения</h2>
+            <p class="text-slate-400 text-center mb-12">Мы ценим ваши вопросы и готовы к диалогу.</p>
+
+            <div class="space-y-4">
+                <!-- Objection 1 -->
+                <details class="group glass rounded-xl overflow-hidden">
+                    <summary class="flex justify-between items-center p-6 cursor-pointer list-none hover:bg-slate-800/50 transition">
+                        <span class="text-lg font-medium text-white group-hover:text-sky-400 transition">«Дорого. Обычный холодильник в 3 раза дешевле»</span>
+                        <span class="transition group-open:rotate-180"><i data-lucide="chevron-down" class="w-5 h-5 text-slate-400"></i></span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-400 border-t border-slate-700/50">
+                        <p>Понимаю, разница в цене заметна. Но давайте посчитаем. Вы теряете на испорченных продуктах ~5 000 ₽/мес (60 000 ₽/год). Наш холодильник стоит 120 000 ₽. <b>За 2 года он окупится</b> только на экономии еды. Плюс экономия времени. Через 2 года вы начинаете на нём зарабатывать.</p>
+                    </div>
+                </details>
+                <!-- Objection 2 -->
+                <details class="group glass rounded-xl overflow-hidden">
+                    <summary class="flex justify-between items-center p-6 cursor-pointer list-none hover:bg-slate-800/50 transition">
+                        <span class="text-lg font-medium text-white group-hover:text-sky-400 transition">«А если нет интернета или отключат свет?»</span>
+                        <span class="transition group-open:rotate-180"><i data-lucide="chevron-down" class="w-5 h-5 text-slate-400"></i></span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-400 border-t border-slate-700/50">
+                        <p>Работает автономно: память на 30 дней. При отключении света батарея держит холод 12 часов, а датчики — сутки. Обычный холодильник просто разморозится, а наш пришлёт вам SMS.</p>
+                    </div>
+                </details>
+                <!-- Objection 3 -->
+                <details class="group glass rounded-xl overflow-hidden">
+                    <summary class="flex justify-between items-center p-6 cursor-pointer list-none hover:bg-slate-800/50 transition">
+                        <span class="text-lg font-medium text-white group-hover:text-sky-400 transition">«Мне не нужны рецепты, я сам умею готовить»</span>
+                        <span class="transition group-open:rotate-180"><i data-lucide="chevron-down" class="w-5 h-5 text-slate-400"></i></span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-400 border-t border-slate-700/50">
+                        <p>Тогда используйте его как умный инвентаризатор. Многие гурманы любят видеть список продуктов, чтобы не покупать дубликаты. Рецепты можно отключить в настройках. Холодильник просто подстрахует, чтобы вы не забыли вчерашний соус.</p>
+                    </div>
+                </details>
+                <!-- Objection 4 -->
+                <details class="group glass rounded-xl overflow-hidden">
+                    <summary class="flex justify-between items-center p-6 cursor-pointer list-none hover:bg-slate-800/50 transition">
+                        <span class="text-lg font-medium text-white group-hover:text-sky-400 transition">«А безопасно ли сканирование? Не шпионит ли он?»</span>
+                        <span class="transition group-open:rotate-180"><i data-lucide="chevron-down" class="w-5 h-5 text-slate-400"></i></span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-400 border-t border-slate-700/50">
+                        <p>Данные хранятся в локальном шифрованном виде, доступ только через ваш аккаунт. Сертификат GDPR. Вы можете отключить облако — холодильник будет работать локально, но без уведомлений вне дома.</p>
+                    </div>
+                </details>
+                <!-- Objection 5 -->
+                <details class="group glass rounded-xl overflow-hidden">
+                    <summary class="flex justify-between items-center p-6 cursor-pointer list-none hover:bg-slate-800/50 transition">
+                        <span class="text-lg font-medium text-white group-hover:text-sky-400 transition">«А что, если сломается сканер? Гарантия?»</span>
+                        <span class="transition group-open:rotate-180"><i data-lucide="chevron-down" class="w-5 h-5 text-slate-400"></i></span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-400 border-t border-slate-700/50">
+                        <p>Гарантия 3 года. Расширенный контракт (+10% стоимости) даёт +2 года обслуживания. Выезд мастера в течение 24 часов и подменный холодильник на время ремонта.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deal Stage (Stage 6) -->
+    <section id="deal" class="py-20 px-4 bg-slate-950">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4">Оформление сделки</h2>
+                <p class="text-slate-400">Выберите сценарий, чтобы увидеть реакцию нашей системы:</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <button onclick="showDealPath('yes')" class="p-8 rounded-2xl border-2 border-green-500/30 bg-green-500/5 hover:bg-green-500/10 transition text-left group">
+                    <div class="w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center mb-4 font-bold text-xl">✓</div>
+                    <h3 class="text-xl font-bold text-white group-hover:text-green-400 transition">Клиент согласен (ЗА)</h3>
+                    <p class="text-slate-400 text-sm mt-2">Уточняем цвет, доставку и опции утилизации.</p>
+                </button>
+                <button onclick="showDealPath('no')" class="p-8 rounded-2xl border-2 border-red-500/30 bg-red-500/5 hover:bg-red-500/10 transition text-left group">
+                    <div class="w-12 h-12 rounded-full bg-red-500 text-white flex items-center justify-center mb-4 font-bold text-xl">✕</div>
+                    <h3 class="text-xl font-bold text-white group-hover:text-red-400 transition">Клиент колеблется (ПРОТИВ)</h3>
+                    <p class="text-slate-400 text-sm mt-2">Аргументированно показываем потери и даём скидку.</p>
+                </button>
+            </div>
+
+            <!-- Hidden Interaction Area -->
+            <div id="deal-interaction" class="hidden glass p-8 rounded-2xl border border-slate-700 relative">
+                <button onclick="closeDealPath()" class="absolute top-4 right-4 text-slate-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                
+                <!-- YES Scenario -->
+                <div id="path-yes" class="hidden">
+                    <h3 class="text-xl font-bold text-white mb-4">Отлично! Уточним детали:</h3>
+                    <form onsubmit="event.preventDefault(); alert('Спасибо за предзаказ!');" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-sm text-slate-400 mb-1 block">Цвет корпуса</label>
+                                <select class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white">
+                                    <option>Белый матовый</option>
+                                    <option>Чёрный глянец</option>
+                                    <option>Нержавеющая сталь</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-sm text-slate-400 mb-1 block">День доставки</label>
+                                <select class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white">
+                                    <option>Суббота</option>
+                                    <option>Воскресенье</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="checkbox" id="utilize" class="w-5 h-5 rounded bg-slate-900 border-slate-700 accent-sky-500">
+                            <label for="utilize" class="text-sm text-slate-300">Бесплатный вывоз и утилизация старого холодильника</label>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="checkbox" id="smart-home" checked class="w-5 h-5 rounded bg-slate-900 border-slate-700 accent-sky-500">
+                            <label for="smart-home" class="text-sm text-slate-300">Подключение к системе умного дома</label>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold transition">Оформить предзаказ (2000 ₽)</button>
+                    </form>
+                </div>
+
+                <!-- NO Scenario -->
+                <div id="path-no" class="hidden">
+                    <h3 class="text-xl font-bold text-white mb-2">Что вы теряете, отказываясь?</h3>
+                    <div class="bg-slate-900/50 p-4 rounded-lg border border-red-500/20 mb-4">
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start gap-2">💸 <span>Через полгода вы потеряете <b class="text-red-400">~30 000 ₽</b> на просрочке.</span></li>
+                            <li class="flex items-start gap-2">⏰ <span>Потратите <b class="text-red-400">~40 часов</b> на магазины и выбор меню.</span></li>
+                            <li class="flex items-start gap-2">📈 <span>С января цена холодильника вырастет на 15%.</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-sky-500/10 border border-sky-500/20 p-4 rounded-lg flex justify-between items-center">
+                        <div>
+                            <p class="text-xs text-sky-400 font-bold uppercase">Скидка 5% (действует 1 час)</p>
+                            <p class="text-lg font-bold text-white">Предзаказ за 2 000 ₽</p>
+                        </div>
+                        <button onclick="showDealPath('yes')" class="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-sm font-bold transition">Всё-таки купить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- After-Sales (Stage 7) -->
+    <section id="after-sales" class="py-20 px-4 bg-slate-900">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-2 text-center">Забота после покупки</h2>
+            <p class="text-slate-400 text-center mb-12">Наша работа не заканчивается установкой.</p>
+
+            <div class="space-y-0 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-700 before:to-transparent">
+                
+                <!-- Timeline Item -->
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 bg-slate-800 group-hover:bg-sky-500 group-hover:border-sky-500 transition shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                        <i data-lucide="phone" class="w-4 h-4 text-slate-400 group-hover:text-white transition"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-800 p-5 rounded-xl border border-slate-700 hover:border-sky-500/50 transition">
+                        <div class="flex items-center justify-between space-x-2 mb-1">
+                            <div class="font-bold text-white">На следующий день</div>
+                        </div>
+                        <div class="text-slate-400 text-sm">Звонок с проверкой: всё ли работает, как подключить телефон.</div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item -->
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 bg-slate-800 group-hover:bg-sky-500 group-hover:border-sky-500 transition shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                        <i data-lucide="wrench" class="w-4 h-4 text-slate-400 group-hover:text-white transition"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-800 p-5 rounded-xl border border-slate-700 hover:border-sky-500/50 transition">
+                        <div class="font-bold text-white mb-1">Через 2 недели</div>
+                        <div class="text-slate-400 text-sm">Выезд мастера для бесплатной профилактической проверки сканера.</div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item -->
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 bg-slate-800 group-hover:bg-sky-500 group-hover:border-sky-500 transition shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 group-hover:text-white transition"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-800 p-5 rounded-xl border border-slate-700 hover:border-sky-500/50 transition">
+                        <div class="font-bold text-white mb-1">Каждый месяц</div>
+                        <div class="text-slate-400 text-sm">Персонализированная рассылка с новыми рецептами и советами по экономии.</div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item -->
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 bg-slate-800 group-hover:bg-sky-500 group-hover:border-sky-500 transition shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                        <i data-lucide="monitor" class="w-4 h-4 text-slate-400 group-hover:text-white transition"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-800 p-5 rounded-xl border border-slate-700 hover:border-sky-500/50 transition">
+                        <div class="font-bold text-white mb-1">Раз в квартал</div>
+                        <div class="text-slate-400 text-sm">Удалённая диагностика обновлений ПО.</div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item -->
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 bg-slate-800 group-hover:bg-sky-500 group-hover:border-sky-500 transition shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                        <i data-lucide="cake" class="w-4 h-4 text-slate-400 group-hover:text-white transition"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-800 p-5 rounded-xl border border-slate-700 hover:border-sky-500/50 transition">
+                        <div class="font-bold text-white mb-1">Через год (День рождения)</div>
+                        <div class="text-slate-400 text-sm">Поздравление и скидка 10% на новые фильтры воды.</div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item -->
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 bg-slate-800 group-hover:bg-sky-500 group-hover:border-sky-500 transition shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                        <i data-lucide="headphones" class="w-4 h-4 text-slate-400 group-hover:text-white transition"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-800 p-5 rounded-xl border border-slate-700 hover:border-sky-500/50 transition">
+                        <div class="font-bold text-white mb-1">Постоянно (24/7)</div>
+                        <div class="text-slate-400 text-sm">Поддержка в чате мессенджера: ответ в течение 15 минут.</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 bg-slate-950 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto text-center text-slate-500 text-sm">
+            <p>© 2024 SmartCool Home. Все права защищены. Презентационный проект (B2C).</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Deal Interaction Logic
+        function showDealPath(type) {
+            const container = document.getElementById('deal-interaction');
+            const yesPath = document.getElementById('path-yes');
+            const noPath = document.getElementById('path-no');
+
+            container.classList.remove('hidden');
+            container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            if (type === 'yes') {
+                yesPath.classList.remove('hidden');
+                noPath.classList.add('hidden');
+            } else {
+                yesPath.classList.add('hidden');
+                noPath.classList.remove('hidden');
+            }
+        }
+
+        function closeDealPath() {
+            document.getElementById('deal-interaction').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+
