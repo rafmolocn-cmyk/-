@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#0a2540" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Пара чысціць — Спа для ваших ботинок</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='14' y='10' width='36' height='48' rx='4' fill='%230a2540'/><rect x='18' y='14' width='28' height='4' rx='1' fill='%234fc3f7'/><rect x='20' y='24' width='10' height='28' rx='1' fill='%23e3f2fd'/><rect x='34' y='24' width='10' height='28' rx='1' fill='%23e3f2fd'/></svg>" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root {
+    --navy: #0a2540; --navy-2: #12325a; --blue: #1e88e5; --sky: #4fc3f7;
+    --ice: #e3f2fd; --ice-2: #f4faff; --white: #ffffff;
+    --text: #0a2540; --text-2: #4a5b73; --muted: #8a97ab; --border: #e1e8f0;
+    --bg: #f4faff; --card: #ffffff;
+    --success: #2ecc71; --warning: #f39c12; --danger: #e74c3c;
+    --shadow: 0 4px 20px rgba(10,37,64,0.08);
+    --shadow-lg: 0 12px 40px rgba(10,37,64,0.15);
+    --radius: 16px; --radius-sm: 10px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  [data-theme="dark"] {
+    --navy: #0a2540; --navy-2: #061a30; --blue: #4fc3f7; --sky: #81d4fa;
+    --ice: #12325a; --ice-2: #0d2647; --white: #0a2540;
+    --text: #e3f2fd; --text-2: #a8c0dc; --muted: #6b83a3; --border: #1a3a5c;
+    --bg: #061a30; --card: #0d2647;
+    --shadow: 0 4px 20px rgba(0,0,0,0.4);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.6);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, textarea, select { font-family: inherit; font-size: 16px; }
+  #root { height: 100%; }
+
+  .app-shell {
+    height: 100vh; max-width: 430px; margin: 0 auto;
+    background: var(--bg); position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  @media (min-width: 500px) {
+    body { background: #0a2540; padding: 20px 0; }
+    .app-shell {
+      height: calc(100vh - 40px); border-radius: 32px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 8px #1a1a1a;
+      border: 2px solid #2a2a2a;
+    }
+  }
+
+  .screen {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(80px + var(--safe-bottom));
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .tabbar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--card); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding: 8px 4px calc(8px + var(--safe-bottom));
+    z-index: 100; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
+  [data-theme="dark"] .tabbar { background: rgba(13,38,71,0.9); }
+  .tab {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 2px; padding: 6px 4px; min-height: 44px;
+    color: var(--muted); transition: color 0.2s; border-radius: 10px;
+  }
+  .tab.active { color: var(--blue); }
+  .tab svg { width: 24px; height: 24px; stroke-width: 1.8; }
+  .tab span { font-size: 11px; font-weight: 500; }
+
+  .screen-header {
+    padding: calc(16px + var(--safe-top)) 20px 12px;
+    background: var(--card); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .screen-title { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; }
+  .screen-subtitle { font-size: 14px; color: var(--text-2); margin-top: 2px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 14px 20px; border-radius: 12px;
+    font-weight: 600; font-size: 16px; min-height: 48px;
+    transition: transform 0.15s, opacity 0.2s; width: 100%;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--navy); color: white; }
+  [data-theme="dark"] .btn-primary { background: var(--blue); color: var(--navy); }
+  .btn-secondary { background: var(--ice); color: var(--navy); }
+  [data-theme="dark"] .btn-secondary { background: var(--ice); color: var(--text); }
+  .btn-ghost { background: transparent; color: var(--blue); }
+  .btn-sm { padding: 10px 14px; font-size: 14px; min-height: 40px; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow); margin: 12px 16px;
+  }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px;
+    background: var(--ice); color: var(--text);
+    font-size: 14px; font-weight: 500;
+    border: 1.5px solid transparent; transition: all 0.2s; cursor: pointer;
+  }
+  .chip.active { background: var(--navy); color: white; border-color: var(--navy); }
+  [data-theme="dark"] .chip.active { background: var(--blue); color: var(--navy); border-color: var(--blue); }
+
+  .onboarding {
+    position: fixed; inset: 0;
+    background: linear-gradient(180deg, var(--navy) 0%, #12325a 100%);
+    color: white; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 24px; z-index: 1000;
+    animation: fadeIn 0.5s ease; overflow-y: auto;
+  }
+  .onboarding .logo-big { width: 120px; height: 120px; margin-bottom: 24px; }
+  .onboarding h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; text-align: center; }
+  .onboarding .slogan { font-size: 18px; color: var(--sky); margin-bottom: 24px; font-style: italic; text-align: center; }
+  .onboarding p { font-size: 16px; text-align: center; color: rgba(255,255,255,0.85); max-width: 340px; }
+  .onboarding .steps { width: 100%; max-width: 360px; margin: 24px 0; }
+  .onboarding .step {
+    display: flex; gap: 14px; padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1); align-items: flex-start;
+  }
+  .onboarding .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--sky); color: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+  .onboarding .step-text { font-size: 15px; color: rgba(255,255,255,0.9); line-height: 1.4; }
+  .onboarding .step-text strong { color: white; }
+  .onboarding-dots { display: flex; gap: 8px; margin: 24px 0; }
+  .onboarding-dots span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.3); transition: all 0.3s;
+  }
+  .onboarding-dots span.active { background: var(--sky); width: 24px; border-radius: 4px; }
+  .pay-hint {
+    margin-top: 20px; padding: 12px 16px;
+    background: rgba(79,195,247,0.15);
+    border: 1px solid rgba(79,195,247,0.3);
+    border-radius: 12px; font-size: 14px;
+    color: rgba(255,255,255,0.95); text-align: center;
+    max-width: 340px;
+  }
+
+  .map-wrap { position: relative; height: 100%; }
+  #map { width: 100%; height: 100%; }
+  .map-banner {
+    position: absolute; top: calc(12px + var(--safe-top));
+    left: 12px; right: 12px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    color: white; padding: 12px 16px; border-radius: 14px;
+    font-size: 14px; font-weight: 500; z-index: 500;
+    box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px;
+  }
+  .map-banner .emoji { font-size: 20px; }
+  .map-filters {
+    position: absolute; bottom: 12px; left: 12px; right: 12px;
+    display: flex; gap: 8px; z-index: 500;
+  }
+  .map-toggle {
+    position: absolute; top: calc(70px + var(--safe-top)); right: 12px;
+    background: var(--card); padding: 8px 12px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; box-shadow: var(--shadow);
+    z-index: 500; display: flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+  .leaflet-marker-icon { border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+
+  /* ===== НОВОЕ: карточка "Отзыв недели" ===== */
+  .rotw-card {
+    position: absolute;
+    top: calc(64px + var(--safe-top));
+    left: 12px; right: 12px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow-lg);
+    z-index: 499;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border-left: 3px solid var(--sky);
+  }
+  .rotw-quote {
+    font-size: 32px;
+    color: var(--sky);
+    line-height: 1;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: -2px;
+  }
+  .rotw-body { flex: 1; min-width: 0; }
+  .rotw-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .rotw-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.4;
+    font-style: italic;
+    margin-bottom: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .rotw-meta {
+    font-size: 11px;
+    color: var(--text-2);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .rotw-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); }
+
+  .booth-sheet {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--card); border-radius: 20px 20px 0 0;
+    padding: 20px 20px calc(20px + var(--safe-bottom));
+    box-shadow: var(--shadow-lg); z-index: 600;
+    animation: slideUp 0.3s ease; max-height: 80vh; overflow-y: auto;
+  }
+  .booth-sheet .handle {
+    width: 40px; height: 4px; background: var(--border);
+    border-radius: 2px; margin: -8px auto 16px;
+  }
+  .booth-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .booth-address { font-size: 14px; color: var(--text-2); margin-bottom: 12px; }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  }
+  .status-free { background: rgba(46,204,113,0.15); color: var(--success); }
+  .status-busy { background: rgba(243,156,18,0.15); color: var(--warning); }
+  .status-offline { background: rgba(138,151,171,0.15); color: var(--muted); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+
+  /* ===== НОВОЕ: рейтинг-блок ===== */
+  .rating-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .rating-big {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .rating-meta { flex: 1; }
+  .rating-stars {
+    color: #f5a623;
+    font-size: 15px;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+  .rating-count {
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  /* ===== НОВОЕ: статистика тегов ===== */
+  .tag-stats {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .tag-stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: var(--ice);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .tag-stat-chip .percent {
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  .reviews { margin-top: 8px; }
+  .review { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .review:last-child { border-bottom: none; }
+  .review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .review-name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .review-you-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    background: var(--blue);
+    color: white;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  [data-theme="dark"] .review-you-badge { background: var(--sky); color: var(--navy); }
+  .review-date { font-size: 12px; color: var(--muted); }
+  .review-stars { color: #f5a623; font-size: 13px; margin-bottom: 4px; }
+  .review-text { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+  /* ===== НОВОЕ: эмодзи-теги результата ===== */
+  .review-result-tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .result-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    background: var(--ice);
+    border-radius: 999px;
+    color: var(--text-2);
+    font-weight: 500;
+  }
+  /* ===== НОВОЕ: ответ бренда ===== */
+  .brand-reply {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, rgba(79,195,247,0.08), rgba(30,136,229,0.06));
+    border-left: 3px solid var(--sky);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .brand-reply-head {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .brand-reply-head .logo-mini {
+    width: 12px; height: 12px;
+    display: inline-block;
+  }
+
+  .booth-list-item {
+    background: var(--card); padding: 14px 16px; margin: 8px 16px;
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; cursor: pointer;
+  }
+  .booth-list-info { flex: 1; min-width: 0; }
+  .booth-list-name { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+  .booth-list-addr { font-size: 13px; color: var(--text-2); }
+
+  .stepper { display: flex; gap: 4px; padding: 16px 20px 0; }
+  .stepper-bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; }
+  .stepper-bar.active { background: var(--blue); }
+  .stepper-bar.done { background: var(--success); }
+
+  .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px; }
+  .option-card {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: var(--radius); padding: 16px 12px; text-align: center;
+    transition: all 0.2s; min-height: 80px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; cursor: pointer;
+  }
+  .option-card.selected { border-color: var(--blue); background: var(--ice); }
+  .option-card .emoji { font-size: 28px; }
+  .option-card .label { font-weight: 600; font-size: 14px; }
+
+  .mode-card {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    margin: 0 16px 10px; display: flex; justify-content: space-between;
+    align-items: center; transition: all 0.2s; cursor: pointer;
+  }
+  .mode-card.selected { border-color: var(--blue); background: var(--ice); }
+  .mode-info { flex: 1; }
+  .mode-name { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+  .mode-desc { font-size: 13px; color: var(--text-2); }
+  .mode-price { font-weight: 700; font-size: 16px; color: var(--blue); }
+
+  .addon-row {
+    background: var(--card); border-radius: var(--radius);
+    padding: 14px 16px; margin: 0 16px 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .addon-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--ice); display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .addon-info { flex: 1; }
+  .addon-name { font-weight: 600; font-size: 14px; }
+  .addon-desc { font-size: 12px; color: var(--text-2); }
+  .addon-price { font-size: 13px; color: var(--text-2); font-weight: 600; }
+  .addon-toggle {
+    width: 44px; height: 26px; border-radius: 13px;
+    background: var(--border); position: relative;
+    transition: background 0.2s; flex-shrink: 0; cursor: pointer;
+  }
+  .addon-toggle.on { background: var(--blue); }
+  .addon-toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 20px; height: 20px; border-radius: 50%; background: white;
+    transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .addon-toggle.on::after { transform: translateX(18px); }
+
+  .summary { background: var(--card); border-radius: var(--radius); padding: 16px; margin: 16px; }
+  .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+  .summary-row.total {
+    border-top: 1px solid var(--border); margin-top: 8px;
+    padding-top: 12px; font-size: 18px; font-weight: 700;
+  }
+
+  .qr-box {
+    width: 220px; height: 220px; margin: 16px auto;
+    background: white; padding: 12px; border-radius: 12px;
+    display: grid; grid-template-columns: repeat(21, 1fr);
+    grid-template-rows: repeat(21, 1fr);
+  }
+  .qr-box div { background: #000; }
+  .qr-box div.w { background: white; }
+
+  .session-code {
+    text-align: center; padding: 16px;
+    background: var(--ice); border-radius: 12px; margin: 12px 16px;
+  }
+  .session-code .code {
+    font-size: 28px; font-weight: 700; letter-spacing: 6px;
+    color: var(--blue); font-variant-numeric: tabular-nums;
+  }
+  .session-code .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .countdown-bar {
+    margin: 12px 16px; padding: 12px 16px;
+    background: var(--card); border-radius: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px;
+  }
+  .countdown-bar .time {
+    font-weight: 700; color: var(--blue);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .greeting {
+    padding: 24px 20px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    color: white; border-radius: 0 0 24px 24px; margin-bottom: 16px;
+  }
+  .greeting h2 { font-size: 24px; margin-bottom: 4px; }
+  .greeting p { font-size: 14px; color: rgba(255,255,255,0.7); }
+  .points-card {
+    background: linear-gradient(135deg, var(--blue), var(--sky));
+    color: white; border-radius: var(--radius); padding: 16px;
+    margin: 0 16px 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .points-num { font-size: 32px; font-weight: 700; }
+  .points-label { font-size: 13px; opacity: 0.9; }
+
+  .hint-banner {
+    background: var(--ice); border-left: 4px solid var(--blue);
+    padding: 12px 16px; margin: 0 16px 12px;
+    border-radius: 8px; font-size: 14px; color: var(--text);
+  }
+
+  .history-item {
+    background: var(--card); padding: 14px 16px; margin: 0 16px 10px;
+    border-radius: var(--radius); display: flex; justify-content: space-between; gap: 12px;
+  }
+  .history-main { flex: 1; }
+  .history-date { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .history-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .history-meta { font-size: 13px; color: var(--text-2); }
+  .history-price { font-weight: 700; color: var(--blue); }
+
+  .menu-list { padding: 16px; }
+  .menu-item {
+    background: var(--card); padding: 16px; margin-bottom: 8px;
+    border-radius: var(--radius); display: flex; align-items: center;
+    gap: 14px; min-height: 56px; cursor: pointer;
+  }
+  .menu-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--ice); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .menu-icon svg { width: 20px; height: 20px; stroke: var(--blue); stroke-width: 1.8; fill: none; }
+  .menu-label { flex: 1; font-weight: 500; }
+  .menu-arrow { color: var(--muted); }
+
+  .accordion { background: var(--card); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .accordion-head {
+    padding: 14px 16px; display: flex; justify-content: space-between;
+    align-items: center; font-weight: 600; font-size: 15px; min-height: 52px;
+  }
+  .accordion-body {
+    padding: 0 16px 0; font-size: 14px; color: var(--text-2);
+    line-height: 1.5; max-height: 0; overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s;
+  }
+  .accordion.open .accordion-body { max-height: 400px; padding: 0 16px 14px; }
+  .accordion-arrow { transition: transform 0.3s; }
+  .accordion.open .accordion-arrow { transform: rotate(180deg); }
+
+  .toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; background: var(--card);
+    border-radius: var(--radius); margin-bottom: 8px;
+  }
+  .toggle-row .label { font-weight: 500; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 2000; display: flex; align-items: flex-end; justify-content: center;
+    animation: fadeIn 0.2s;
+  }
+  .modal {
+    background: var(--card); border-radius: 20px 20px 0 0;
+    padding: 24px 20px calc(24px + var(--safe-bottom));
+    width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.3s; position: relative;
+  }
+  @media (min-width: 500px) { .modal { border-radius: 20px; margin-bottom: 40px; } }
+  .modal h3 { font-size: 20px; margin-bottom: 16px; }
+
+  .input {
+    width: 100%; padding: 14px 16px;
+    border: 1.5px solid var(--border); border-radius: 12px;
+    background: var(--card); color: var(--text);
+    font-size: 16px; margin-bottom: 12px; transition: border-color 0.2s;
+  }
+  .input:focus { outline: none; border-color: var(--blue); }
+
+  .demo-code {
+    background: var(--ice); padding: 16px;
+    border-radius: 12px; text-align: center; margin: 16px 0;
+  }
+  .demo-code .code { font-size: 32px; font-weight: 700; letter-spacing: 8px; color: var(--blue); }
+  .demo-code .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .toast {
+    position: fixed; bottom: calc(100px + var(--safe-bottom));
+    left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: white;
+    padding: 12px 20px; border-radius: 12px;
+    font-size: 14px; font-weight: 500; z-index: 3000;
+    box-shadow: var(--shadow-lg); animation: fadeIn 0.3s;
+    max-width: 90%; text-align: center;
+  }
+  [data-theme="dark"] .toast { background: var(--blue); color: var(--navy); }
+
+  .cleaning-progress { padding: 24px 20px; text-align: center; }
+  .booth-svg-wrap { width: 200px; height: 280px; margin: 20px auto; position: relative; }
+  .progress-steps { margin-top: 20px; text-align: left; }
+  .progress-step {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; opacity: 0.4; transition: opacity 0.3s;
+  }
+  .progress-step.active { opacity: 1; }
+  .progress-step.done { opacity: 1; }
+  .progress-step .num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--border); color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .progress-step.active .num { background: var(--blue); color: white; animation: pulse 1.5s infinite; }
+  .progress-step.done .num { background: var(--success); color: white; }
+
+  .stars-input { display: flex; gap: 8px; justify-content: center; margin: 16px 0; }
+  .star { font-size: 36px; color: var(--border); transition: color 0.2s, transform 0.2s; cursor: pointer; }
+  .star.active { color: #f5a623; }
+  .star:active { transform: scale(1.2); }
+
+  .tag-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .tag {
+    padding: 8px 14px; background: var(--ice);
+    border-radius: 999px; font-size: 13px;
+    border: 1.5px solid transparent; transition: all 0.2s; cursor: pointer;
+  }
+  .tag.selected { background: var(--navy); color: white; border-color: var(--navy); }
+  [data-theme="dark"] .tag.selected { background: var(--blue); color: var(--navy); border-color: var(--blue); }
+
+  .section-title {
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; padding: 16px 20px 8px;
+  }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-2); }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+  .demo-note { font-size: 12px; color: var(--muted); text-align: center; padding: 8px; font-style: italic; }
+  .footer-note { text-align: center; padding: 24px 20px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .footer-note .partner-link {
+    display: block; margin-top: 8px; color: var(--muted);
+    font-size: 11px; text-decoration: underline; cursor: pointer;
+  }
+  .version-badge {
+    display: inline-block; padding: 4px 10px;
+    background: var(--ice); border-radius: 999px; font-size: 11px; margin-top: 8px;
+  }
+  .screen::-webkit-scrollbar { width: 0; }
+
+  .pay-note {
+    margin: 12px 16px; padding: 12px 16px;
+    background: var(--ice); border-radius: 12px;
+    font-size: 13px; color: var(--text-2);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .pay-note .icon { font-size: 18px; flex-shrink: 0; }
+
+  .active-session-card {
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    color: white; border-radius: var(--radius); padding: 16px;
+    margin: 12px 16px;
+  }
+  .active-session-card h4 { font-size: 14px; opacity: 0.8; margin-bottom: 8px; font-weight: 500; }
+  .active-session-card .booth { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .active-session-card .mode { font-size: 13px; opacity: 0.85; margin-bottom: 12px; }
+  .active-session-card .code-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.1); padding: 10px 14px; border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .active-session-card .code-row .label { font-size: 12px; opacity: 0.7; }
+  .active-session-card .code-row .val { font-size: 18px; font-weight: 700; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, createContext, useContext, useMemo } = React;
+
+/* =========================================================
+   ПЕРЕВОДЫ RU / BY
+   ========================================================= */
+const I18N = {
+  ru: {
+    tabs: { map: 'Карта', clean: 'Чистка', cab: 'Кабинет', more: 'Ещё' },
+    onboarding: {
+      slogan: 'Спа для ваших ботинок',
+      essence: 'Чистая, продезинфицированная и приятно пахнущая обувь за 30–60 секунд — без щёток, химии и снятия обуви.',
+      howTitle: 'Как проходит чистка',
+      steps: [
+        { t: 'Выбор типа обуви', d: 'кожа, замша, текстиль, нубук, резина' },
+        { t: 'Силиконовые манжеты', d: 'мягко обхватывают лодыжки, защищая от пара' },
+        { t: 'Импульсный пар 55–60 °C', d: 'импульсы 0,2 с с натуральными добавками' },
+        { t: 'Отсос отработанного пара', d: 'в герметичный контейнер 10 л' },
+        { t: 'Тёплый обдув до 35 °C', d: 'обувь сухая и готова к выходу' },
+      ],
+      payHint: '💳 Оплата — прямо на будке: картой или наличными',
+      start: 'Начать', next: 'Далее',
+    },
+    map: {
+      winterBanner: 'Сезон соляных разводов: чистка от реагентов',
+      summerBanner: 'Сезон дождей и пыли: акцент на сушку и дезодорацию',
+      onlyFree: 'Только свободные', mapView: 'Карта', listView: 'Список',
+      free: 'Свободна', busy: 'Сейчас кто-то наводит лоск', offline: 'На обслуживании',
+      freeIn: 'освободится через ~{n} мин',
+      route: 'Маршрут', startHere: 'Настроить чистку здесь', reviews: 'Отзывы',
+      reviewOfTheWeek: 'Отзыв недели',
+      ratings: 'оценок',
+    },
+    clean: {
+      title: 'Чистка', subtitle: 'Настройка сеанса',
+      chooseBooth: 'Выберите будку', chooseType: 'Тип обуви',
+      chooseMode: 'Режим чистки', addons: 'Добавки',
+      baseIncluded: 'Базовые включены в цену', premium: 'Премиум-добавки',
+      confirm: 'Получить код сеанса', demo: 'демо-режим',
+      total: 'К оплате на будке', booth: 'Будка', type: 'Тип', mode: 'Режим',
+      payOnBooth: 'Оплата — картой или наличными на самой будке',
+      sessionTitle: 'Ваш код сеанса',
+      sessionDesc: 'Покажите QR или назовите код на будке, выберите те же настройки и оплатите на месте.',
+      backupCode: 'Резервный код',
+      validFor: 'Действует',
+      min: 'мин',
+      atBooth: 'Я у будки',
+      cleaningStarts: 'Чистка началась',
+      result: 'Обувь чистая, сухая и пахнет {scent}',
+      rate: 'Оцените чистку',
+      tags: ['пахнет ромашкой', 'быстро', 'обувь сухая', 'приятно удивлён', 'удобно'],
+      comment: 'Комментарий (необязательно)', send: 'Отправить оценку',
+      thanks: 'Спасибо за отзыв!',
+      occupiedHint: 'Будка занята. Подсказываем ближайшую свободную.',
+      standard: 'Стандартная чистка', standardDesc: 'Пар + базовые добавки',
+      deo: 'С дезодорацией', deoDesc: 'Пар + чайное дерево + ромашка',
+      drySurface: 'Поверхностная сушка', drySurfaceDesc: 'Тёплый обдув 30 сек',
+      dryDeep: 'Глубокая сушка', dryDeepDesc: 'Тёплый обдув 90 сек',
+      back: 'Назад',
+      activeSession: 'Активный сеанс',
+      noActive: 'Нет активного сеанса',
+      noActiveDesc: 'Настройте чистку и получите код — он появится здесь.',
+      newSession: 'Новый сеанс',
+      cancelSession: 'Отменить сеанс',
+      pointsEarned: '+10 баллов зачислено',
+    },
+    cab: {
+      morning: 'Доброе утро', day: 'Добрый день', evening: 'Добрый вечер',
+      network: '{free} из {total} будок свободны',
+      loginBtn: 'Войти по телефону', loginTitle: 'Вход по телефону',
+      phone: 'Номер телефона', sendCode: 'Отправить код',
+      enterCode: 'Введите код из 4 цифр', demoCode: 'демо, в проде придёт по SMS',
+      confirm: 'Подтвердить', points: 'Баллы',
+      pointsHint: '1 чистка = 10 баллов. 100 баллов = бесплатная чистка на будке.',
+      hint80: 'Уже 80 баллов: ещё 20 — и чистка за счёт компании',
+      subscription: 'Абонементы', sub10: '10 чисток −15%',
+      sub10left: 'Осталось {n} чисток, до {date}',
+      sub10note: 'Покупается на будке, приложение показывает остаток',
+      subMonth: 'Месяц безлимит на одну пару', subMonthStatus: 'Активна до {date}',
+      history: 'История чисток', logout: 'Выйти',
+      name: 'Имя', favBooth: 'Любимая будка', save: 'Сохранить',
+      loginHint: 'Войдите, чтобы копить баллы и следить за историей',
+      profile: 'Профиль',
+    },
+    more: {
+      title: 'Ещё', about: 'О сервисе', how: 'Как это работает',
+      faq: 'Частые вопросы', settings: 'Настройки',
+      lang: 'Язык', theme: 'Тёмная тема', themeDesc: 'Ночная будка',
+      phone: 'Номер телефона', favBooth: 'Любимая будка',
+      aboutText: [
+        '«Пара чысціць» — это сеть уличных будок, которые за 30–60 секунд возвращают обуви вид, будто её только что достали из коробки.',
+        'Вместо щёток и агрессивной химии мы используем импульсный пар 55–60 °C с натуральными добавками: лимонная кислота, ромашка, чайное дерево, мыльный орех. Пар размягчает грязь, дезинфицирует и устраняет запахи — без вреда даже для деликатной замши и нубука.',
+        'Отсек будки герметичен: после каждого клиента он стерилизуется, а отработанный пар и грязь собираются в закрытый контейнер 10 л — никакой канализации и луж вокруг будки.',
+        'Экспресс-чистка стоит 2,5–3,5 BYN за пару. Для сравнения: классическая химчистка обуви в Минске — от 64 до 160 BYN и 2–5 дней ожидания.',
+      ],
+      faqItems: [
+        { q: 'Не повредит ли пар замше?', a: 'Нет. Температура пара 55–60 °C — безопасна для замши и нубука: мы подаём его короткими импульсами по 0,2 секунды, ткань не успевает перегреться. После процедуры ворс расчёсывается тёплым обдувом.' },
+        { q: 'Нужно ли снимать обувь?', a: 'Нет. Вы просто ставите ноги в будку, силиконовые манжеты мягко обхватывают лодыжки — и через 30–60 секунд вы выходите с чистой обувью. Можно даже в верхней одежде.' },
+        { q: 'Что с добавками и аллергией?', a: 'Все добавки натуральные: лимонная кислота, ромашка, чайное дерево, мыльный орех. Если у вас есть аллергия на какой-то компонент — просто не выбирайте его на шаге добавок, базовая чистка пройдёт без них.' },
+        { q: 'Как оплатить?', a: 'Оплата происходит на самой будке: картой (терминал) или наличными. В приложении вы настраиваете сеанс и получаете код — показываете его на будке, выбираете те же настройки и оплачиваете. Никакой предоплаты в приложении.' },
+        { q: 'Куда девается грязь?', a: 'Всё собирается в герметичный контейнер 10 л внутри будки. Контейнер меняет сервисная служба 2 раза в день. Никакой канализации, никаких луж вокруг будки.' },
+        { q: 'Работает ли будка в дождь и мороз?', a: 'Да. Будка полностью закрыта и утеплена, работает при температуре от −25 °C до +40 °C. Зимой особенно полезна: удаляет соляные разводы от реагентов.' },
+      ],
+      studyProject: 'Учебный проект БГЭУ',
+      version: 'Версия 1.0 • Made in Minsk',
+      partnerLink: 'Сотрудничество', partnerTitle: 'Стать партнёром',
+      partnerName: 'Ваше имя', partnerOrg: 'Организация',
+      partnerPhone: 'Телефон', partnerComment: 'Комментарий',
+      partnerSend: 'Отправить заявку', partnerThanks: 'Мы свяжемся с вами',
+    },
+    shoes: { leather: 'Кожа', suede: 'Замша', textile: 'Текстиль', nubuck: 'Нубук', rubber: 'Резина' },
+    /* ===== НОВОЕ: подписи эмодзи-тегов результата ===== */
+    resultTags: {
+      shine: '✨ блеск',
+      dry: '👟 сухость',
+      scent: '🌸 запах',
+    },
+    brand: {
+      name: 'Пара чысціць',
+      replies: [
+        'Спасибо, что выбираете нас — возвращайтесь за новой порцией свежести!',
+        'Рады, что ваши ботинки оценили заботу — ждём вас снова.',
+        'Тепло от всей команды: пусть обувь радует каждый день.',
+        'Благодарим за отзыв — именно такие слова заряжают нашу будку на весь день.',
+        'Приятно знать, что ромашка пришлась ко двору — до встречи!',
+      ],
+    },
+  },
+  by: {
+    tabs: { map: 'Мапа', clean: 'Чыстка', cab: 'Кабінет', more: 'Яшчэ' },
+    onboarding: {
+      slogan: 'СПА для вашых ботаў',
+      essence: 'Чысты, абяззаражаны і прыемна пахнучы абутак за 30–60 секунд — без щётак, хіміі і здымання абутку.',
+      howTitle: 'Як адбываецца чыстка',
+      steps: [
+        { t: 'Выбар тыпу абутку', d: 'скура, замша, тэкстыль, нубук, гум' },
+        { t: 'Сіліконавыя манжэты', d: 'мякка ахопліваюць шчыкалаткі, абараняючы ад пары' },
+        { t: 'Імпульсная пара 55–60 °C', d: 'імпульсы 0,2 с з натуральнымі дабаўкамі' },
+        { t: 'Адсос адпрацаванай пары', d: 'у герметычны кантэйнер 10 л' },
+        { t: 'Цёплы абдзьмух да 35 °C', d: 'абутак сухі і гатовы да выхаду' },
+      ],
+      payHint: '💳 Аплата — прама на будцы: картай або наяўнымі',
+      start: 'Пачаць', next: 'Далей',
+    },
+    map: {
+      winterBanner: 'Сезон салёных разводаў: чыстка ад рэагентаў',
+      summerBanner: 'Сезон дажджоў і пылу: акцэнт на сушку і дэзадорацыю',
+      onlyFree: 'Толькі вольныя', mapView: 'Мапа', listView: 'Спіс',
+      free: 'Вольная', busy: 'Зараз нехта навядзіць лоск', offline: 'На абслугоўванні',
+      freeIn: 'вызваліцца праз ~{n} хв',
+      route: 'Маршрут', startHere: 'Наладзіць чыстку тут', reviews: 'Водгукі',
+      reviewOfTheWeek: 'Водгук тыдня',
+      ratings: 'ацэнак',
+    },
+    clean: {
+      title: 'Чыстка', subtitle: 'Наладка сеансу',
+      chooseBooth: 'Абярыце будку', chooseType: 'Тып абутку',
+      chooseMode: 'Рэжым чысткі', addons: 'Дабаўкі',
+      baseIncluded: 'Базавыя ўключаны ў цану', premium: 'Прэміум-дабаўкі',
+      confirm: 'Атрымаць код сеансу', demo: 'дэма-рэжым',
+      total: 'Да аплаты на будцы', booth: 'Будка', type: 'Тып', mode: 'Рэжым',
+      payOnBooth: 'Аплата — картай або наяўнымі на самой будцы',
+      sessionTitle: 'Ваш код сеансу',
+      sessionDesc: 'Пакажыце QR або назавіце код на будцы, абярыце тыя ж налады і аплаціце на месцы.',
+      backupCode: 'Рэзервовы код',
+      validFor: 'Дзейнічае',
+      min: 'хв',
+      atBooth: 'Я каля будкі',
+      cleaningStarts: 'Чыстка пачалася',
+      result: 'Абутак чысты, сухі і пахне {scent}',
+      rate: 'Ацаніце чыстку',
+      tags: ['пахне рамонак', 'хутка', 'абутак сухі', 'прыемна здзіўлены', 'зручна'],
+      comment: 'Каментар (неабавязкова)', send: 'Даслаць ацэнку',
+      thanks: 'Дзякуй за водгук!',
+      occupiedHint: 'Будка занятая. Падказваем бліжэйшую вольную.',
+      standard: 'Стандартная чыстка', standardDesc: 'Пара + базавыя дабаўкі',
+      deo: 'З дэзадорацыяй', deoDesc: 'Пара + гарбатнае дрэва + рамонкі',
+      drySurface: 'Паверхневая сушка', drySurfaceDesc: 'Цёплы абдзьмух 30 сек',
+      dryDeep: 'Глыбокая сушка', dryDeepDesc: 'Цёплы абдзьмух 90 сек',
+      back: 'Назад',
+      activeSession: 'Актыўны сеанс',
+      noActive: 'Няма актыўнага сеансу',
+      noActiveDesc: 'Наладзьце чыстку і атрымайце код — ён з\'явіцца тут.',
+      newSession: 'Новы сеанс',
+      cancelSession: 'Скасаваць сеанс',
+      pointsEarned: '+10 балаў налічана',
+    },
+    cab: {
+      morning: 'Добры раніцу', day: 'Дзень добры', evening: 'Добры вечар',
+      network: '{free} з {total} будак вольныя',
+      loginBtn: 'Увайсці па тэлефоне', loginTitle: 'Уваход па тэлефоне',
+      phone: 'Нумар тэлефона', sendCode: 'Даслаць код',
+      enterCode: 'Увядзіце код з 4 лічбаў', demoCode: 'дэма, у прадзе прыйдзе па SMS',
+      confirm: 'Пацвердзіць', points: 'Балы',
+      pointsHint: '1 чыстка = 10 балаў. 100 балаў = бясплатная чыстка на будцы.',
+      hint80: 'Ужо 80 балаў: яшчэ 20 — і чыстка за кошт кампаніі',
+      subscription: 'Абанементы', sub10: '10 чыстак −15%',
+      sub10left: 'Засталося {n} чыстак, да {date}',
+      sub10note: 'Купляецца на будцы, прыкладанне паказвае рэшту',
+      subMonth: 'Месяц бязліміт на адну пару', subMonthStatus: 'Актыўная да {date}',
+      history: 'Гісторыя чыстак', logout: 'Выйсці',
+      name: 'Імя', favBooth: 'Любімая будка', save: 'Захаваць',
+      loginHint: 'Увайдзіце, каб збіраць балы і сачыць за гісторыяй',
+      profile: 'Профіль',
+    },
+    more: {
+      title: 'Яшчэ', about: 'Пра сэрвіс', how: 'Як гэта працуе',
+      faq: 'Частыя пытанні', settings: 'Налады',
+      lang: 'Мова', theme: 'Цёмная тэма', themeDesc: 'Начная будка',
+      phone: 'Нумар тэлефона', favBooth: 'Любімая будка',
+      aboutText: [
+        '«Пара чысціць» — гэта сетка вулічных будак, якія за 30–60 секунд вяртаюць абутку выгляд, быццам яго толькі што дасталі з каробкі.',
+        'Замест щётак і агрэсіўнай хіміі мы выкарыстоўваем імпульсную пару 55–60 °C з натуральнымі дабаўкамі: лімонная кіслата, рамонкі, гарбатнае дрэва, мыльны арэх. Пара размякчае бруд, абяззаражвае і ліквідуе пахі — без шкоды нават для далікатнай замшы і нубука.',
+        'Адсек будкі герметычны: пасля кожнага кліента ён стэрылізуецца, а адпрацаваная пара і бруд збіраюцца ў закрыты кантэйнер 10 л — ніякай каналізацыі і лужын вакол будкі.',
+        'Экспрэс-чыстка каштуе 2,5–3,5 BYN за пару. Для параўнання: класічная хімчыстка абутку ў Мінску — ад 64 да 160 BYN і 2–5 дзён чакання.',
+      ],
+      faqItems: [
+        { q: 'Ці не пашкодзіць пара замшы?', a: 'Не. Тэмпература пары 55–60 °C — бяспечная для замшы і нубука: мы падаём яе кароткімі імпульсамі па 0,2 секунды, тканіна не паспявае перагрэцца. Пасля працэдуры ворс расчэсваецца цёплым абдзьмухам.' },
+        { q: 'Ці трэба здымаць абутак?', a: 'Не. Вы проста ставіце ногі ў будку, сіліконавыя манжэты мякка ахопліваюць шчыкалаткі — і праз 30–60 секунд вы выходзіце з чыстым абуткам. Можна нават у верхнім адзенні.' },
+        { q: 'Што з дабаўкамі і алергіяй?', a: 'Усе дабаўкі натуральныя: лімонная кіслата, рамонкі, гарбатнае дрэва, мыльны арэх. Калі ў вас ёсць алергія на нейкі кампанент — проста не абірайце яго на кроку дабавак, базавая чыстка пройдзе без іх.' },
+        { q: 'Як аплаціць?', a: 'Аплата адбываецца на самой будцы: картай (тэрмінал) або наяўнымі. У прыкладанні вы наладжваеце сеанс і атрымліваеце код — паказваеце яго на будцы, абіраеце тыя ж налады і аплачваеце. Ніякай перадаплаты ў прыкладанні.' },
+        { q: 'Куды дзяецца бруд?', a: 'Усё збіраецца ў герметычны кантэйнер 10 л унутры будкі. Кантэйнер мяняе сэрвісная служба 2 разы на дзень. Ніякай каналізацыі, ніякіх лужын вакол будкі.' },
+        { q: 'Ці працуе будка ў дождж і мароз?', a: 'Так. Будка цалкам закрытая і ўцепленая, працуе пры тэмпературы ад −25 °C да +40 °C. Зімой асабліва карысная: выдаляе салёныя разводы ад рэагентаў.' },
+      ],
+      studyProject: 'Вучэбны праект БДЭУ',
+      version: 'Версія 1.0 • Made in Minsk',
+      partnerLink: 'Супрацоўніцтва', partnerTitle: 'Стаць партнёрам',
+      partnerName: 'Ваша імя', partnerOrg: 'Арганізацыя',
+      partnerPhone: 'Тэлефон', partnerComment: 'Каментар',
+      partnerSend: 'Даслаць заяўку', partnerThanks: 'Мы звяжамся з вамі',
+    },
+    shoes: { leather: 'Скура', suede: 'Замша', textile: 'Тэкстыль', nubuck: 'Нубук', rubber: 'Гум' },
+    resultTags: {
+      shine: '✨ бляск',
+      dry: '👟 сухасць',
+      scent: '🌸 пах',
+    },
+    brand: {
+      name: 'Пара чысціць',
+      replies: [
+        'Дзякуй, што абіраеце нас — вяртайцеся за новай порцыяй свежасці!',
+        'Рады, што вашы боты ацанілі клопат — чакаем вас зноў.',
+        'Цяпло ад усёй каманды: няхай абутак радуе кожны дзень.',
+        'Прыемна ведаць, што рамонкі прыйшліся да двара — да сустрэчы!',
+        'Дзякуй за водгук — менавіта такія словы зараджаюць нашу будку на ўвесь дзень.',
+      ],
+    },
+  },
+};
+
+/* =========================================================
+   МОК-ДАННЫЕ: 6 будок Минска
+   ========================================================= */
+const BOOTHS = [
+  { id: 1, name: { ru: 'Купаловская', by: 'Купалаўская' }, address: { ru: 'ул. Энгельса, 7', by: 'вул. Энгельса, 7' }, lat: 53.9045, lng: 27.5615, rating: 4.8, baseCount: 214 },
+  { id: 2, name: { ru: 'Октябрьская', by: 'Кастрычніцкая' }, address: { ru: 'ул. Октябрьская, 1А', by: 'вул. Кастрычніцкая, 1А' }, lat: 53.8968, lng: 27.5671, rating: 4.7, baseCount: 189 },
+  { id: 3, name: { ru: 'Площадь Якуба Коласа', by: 'Плошча Якуба Коласа' }, address: { ru: 'пл. Якуба Коласа, 1', by: 'пл. Якуба Коласа, 1' }, lat: 53.9148, lng: 27.5889, rating: 4.9, baseCount: 267 },
+  { id: 4, name: { ru: 'Академия наук', by: 'Акадэмія навук' }, address: { ru: 'пр. Независимости, 71', by: 'пр. Незалежнасці, 71' }, lat: 53.9175, lng: 27.6032, rating: 4.6, baseCount: 142 },
+  { id: 5, name: { ru: 'Малиновка', by: 'Малінаўка' }, address: { ru: 'пр. Дзержинского, 134', by: 'пр. Дзяржынскага, 134' }, lat: 53.8547, lng: 27.5158, rating: 4.5, baseCount: 98 },
+  { id: 6, name: { ru: 'ТЦ Galleria', by: 'ТЦ Galleria' }, address: { ru: 'пр. Победителей, 9', by: 'пр. Пераможцаў, 9' }, lat: 53.9093, lng: 27.5432, rating: 4.8, baseCount: 231 },
+];
+
+/* ===== НОВОЕ: расширенные мок-отзывы с эмодзи-тегами и ответами бренда ===== */
+const REVIEWS = {
+  1: [
+    { name: 'Алина', date: { ru: 'вчера', by: 'учора' }, stars: 5, text: { ru: 'Быстро, обувь пахнет ромашкой. Очень удобно по пути с работы!', by: 'Хутка, абутак пахне рамонак. Вельмі зручна па дарозе з працы!' }, resultTags: ['shine', 'scent', 'dry'], brandReply: { ru: 'Спасибо, Алина — ромашка у нас любимая, возвращайтесь за свежей порцией!', by: 'Дзякуй, Аліна — рамонкі ў нас любімыя, вяртайцеся за свежай порцыяй!' } },
+    { name: 'Дмитрий', date: { ru: '3 дня назад', by: '3 дні таму' }, stars: 5, text: { ru: 'Снял соляные разводы за 40 секунд. Магия!', by: 'Зняў салёныя разводы за 40 секунд. Цуда!' }, resultTags: ['shine', 'dry'] },
+    { name: 'Ян', date: { ru: 'неделю назад', by: 'тыдзень таму' }, stars: 4, text: { ru: 'Отличная будка, единственное — вечером бывает очередь.', by: 'Выдатная будка, адзінае — увечары бывае чарга.' }, resultTags: ['dry', 'shine'] },
+  ],
+  2: [
+    { name: 'Маргарыта', date: { ru: '2 дня назад', by: '2 дні таму' }, stars: 5, text: { ru: 'Замшевые ботинки как новые! Спасибо!', by: 'Замшавыя боты як новыя! Дзякуй!' }, resultTags: ['shine', 'scent'], brandReply: { ru: 'Маргарыта, замша — наш особый случай, рады, что получилось!', by: 'Маргарыта, замша — наш асаблівы выпадак, рады, што атрымалася!' } },
+    { name: 'Паулина', date: { ru: 'вчера', by: 'учора' }, stars: 5, text: { ru: 'Удобно, что не надо снимать обувь.', by: 'Зручна, што не трэба здымаць абутак.' }, resultTags: ['dry', 'scent'] },
+  ],
+  3: [
+    { name: 'Алина', date: { ru: 'сегодня', by: 'сёння' }, stars: 5, text: { ru: 'Любимая будка! Всегда свободна утром.', by: 'Любімая будка! Заўсёды вольная раніцай.' }, resultTags: ['shine', 'dry', 'scent'] },
+    { name: 'Дмитрий', date: { ru: '4 дня назад', by: '4 дні таму' }, stars: 5, text: { ru: 'Пользуюсь каждый день. Баллы копятся быстро.', by: 'Карыстаюся кожны дзень. Балы збіраюцца хутка.' }, resultTags: ['dry', 'shine'], brandReply: { ru: 'Дмитрий, вы наш самый преданный гость — баллы уже скоро превратятся в бесплатную чистку!', by: 'Дзмітрый, вы наш самы адданы госць — балы ўжо хутка ператворацца ў бясплатную чыстку!' } },
+  ],
+  4: [
+    { name: 'Ян', date: { ru: '5 дней назад', by: '5 дзён таму' }, stars: 4, text: { ru: 'Хорошая локация, но иногда занято.', by: 'Добрае месца, але часам занята.' }, resultTags: ['dry'] },
+    { name: 'Маргарыта', date: { ru: 'неделю назад', by: 'тыдзень таму' }, stars: 5, text: { ru: 'Спасла кроссовки после пробежки — супер!', by: 'Выратвала кросоўкі пасля прабегу — супер!' }, resultTags: ['scent', 'dry', 'shine'] },
+  ],
+  5: [
+    { name: 'Паулина', date: { ru: 'вчера', by: 'учора' }, stars: 5, text: { ru: 'Наконец-то в нашем районе! Ждала полгода.', by: 'Нарэшце ў нашым раёне! Чакала паўгода.' }, resultTags: ['shine', 'scent'], brandReply: { ru: 'Паулина, рады, что доехали до вас — теперь свежая обувь всегда рядом!', by: 'Паўліна, рады, што даехалі да вас — цяпер свежы абутак заўсёды побач!' } },
+    { name: 'Алина', date: { ru: '3 дня назад', by: '3 дні таму' }, stars: 4, text: { ru: 'Удобно рядом с домом, цена приятная.', by: 'Зручна каля дома, цана прыемная.' }, resultTags: ['dry', 'shine'] },
+  ],
+  6: [
+    { name: 'Дмитрий', date: { ru: '2 дня назад', by: '2 дні таму' }, stars: 5, text: { ru: 'Зашёл в Galleria — почистил обувь перед встречей. Спасение!', by: 'Зайшоў у Galleria — пачысціў абутак перад сустрэчай. Выратаванне!' }, resultTags: ['shine', 'scent'] },
+    { name: 'Ян', date: { ru: 'неделю назад', by: 'тыдзень таму' }, stars: 5, text: { ru: 'Отличное расположение, всегда чисто.', by: 'Выдатнае размяшчэнне, заўсёды чыста.' }, resultTags: ['shine', 'dry', 'scent'], brandReply: { ru: 'Ян, спасибо — именно ради таких встреч мы и стоим в Galleria!', by: 'Ян, дзякуй — менавіта дзеля такіх сустрэч мы і стаім у Galleria!' } },
+  ],
+};
+
+/* =========================================================
+   УТИЛИТЫ
+   ========================================================= */
+const AppContext = createContext();
+
+function getGreetingKey() {
+  const h = new Date().getHours();
+  if (h < 12) return 'morning';
+  if (h < 18) return 'day';
+  return 'evening';
+}
+function isWinterSeason() {
+  const m = new Date().getMonth();
+  return m >= 10 || m <= 2;
+}
+function getBoothStatus(boothId) {
+  const h = new Date().getHours();
+  const isPeak = (h >= 8 && h <= 10) || (h >= 18 && h <= 20);
+  const seed = (boothId * 7 + h * 3) % 10;
+  if (seed === 0) return { status: 'offline', waitMin: 0 };
+  const busyChance = isPeak ? 0.6 : 0.25;
+  if (seed / 10 < busyChance) return { status: 'busy', waitMin: 2 + (seed % 4) };
+  return { status: 'free', waitMin: 0 };
+}
+function generateBackupCode() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+function generateQrPattern(seed) {
+  const cells = [];
+  for (let i = 0; i < 21 * 21; i++) {
+    const row = Math.floor(i / 21), col = i % 21;
+    const isCorner = (row < 7 && col < 7) || (row < 7 && col > 13) || (row > 13 && col < 7);
+    const hash = ((i * 7 + seed * 13 + 17) % 5);
+    const isBlack = isCorner || hash !== 0;
+    cells.push(isBlack);
+  }
+  return cells;
+}
+
+/* ===== НОВОЕ: работа с пользовательскими отзывами ===== */
+/* Храним в localStorage ключ pc_user_reviews как массив объектов:
+   { id, boothId, stars, tags: ['пахнет ромашкой', ...], resultTags: ['shine', 'scent'],
+     comment, date (ISO), isUser: true } */
+function getUserReviews() {
+  try {
+    return JSON.parse(localStorage.getItem('pc_user_reviews') || '[]');
+  } catch { return []; }
+}
+function saveUserReview(review) {
+  const list = getUserReviews();
+  list.unshift(review);
+  localStorage.setItem('pc_user_reviews', JSON.stringify(list));
+}
+
+/* Объединяет мок-отзывы будки с пользовательскими для этой будки */
+function getAllReviewsForBooth(boothId) {
+  const mock = REVIEWS[boothId] || [];
+  const user = getUserReviews().filter(r => r.boothId === boothId);
+  // Пользовательские — первыми (они самые свежие)
+  return [...user, ...mock];
+}
+
+/* Подсчёт статистики эмодзи-тегов результата по всем отзывам будки */
+function getResultTagStats(boothId) {
+  const all = getAllReviewsForBooth(boothId);
+  const counts = {};
+  let withTags = 0;
+  all.forEach(r => {
+    if (r.resultTags && r.resultTags.length > 0) {
+      withTags++;
+      r.resultTags.forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+    }
+  });
+  if (withTags === 0) return [];
+  return Object.entries(counts)
+    .map(([tag, count]) => ({ tag, percent: Math.round(count / withTags * 100) }))
+    .sort((a, b) => b.percent - a.percent)
+    .slice(0, 3);
+}
+
+/* Пересчёт среднего рейтинга будки с учётом пользовательских оценок */
+function getBoothRating(boothId) {
+  const booth = BOOTHS.find(b => b.id === boothId);
+  const userReviews = getUserReviews().filter(r => r.boothId === boothId);
+  if (userReviews.length === 0) {
+    return { rating: booth.rating, count: booth.baseCount };
+  }
+  // Мок-рейтинг основан на baseCount оценок со средним booth.rating
+  const mockSum = booth.rating * booth.baseCount;
+  const userSum = userReviews.reduce((s, r) => s + r.stars, 0);
+  const total = booth.baseCount + userReviews.length;
+  const avg = (mockSum + userSum) / total;
+  return { rating: Math.round(avg * 10) / 10, count: total };
+}
+
+/* ===== НОВОЕ: отзыв недели — детерминированный выбор по номеру недели ===== */
+function getWeekNumber(d) {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+}
+function getReviewOfTheWeek() {
+  // Собираем все отзывы со всех будок
+  const pool = [];
+  Object.entries(REVIEWS).forEach(([boothId, reviews]) => {
+    reviews.forEach(r => {
+      if (r.stars >= 4) {
+        pool.push({ ...r, boothId: +boothId });
+      }
+    });
+  });
+  if (pool.length === 0) return null;
+  const weekNum = getWeekNumber(new Date());
+  return pool[weekNum % pool.length];
+}
+
+/* Детерминированный выбор ответа бренда для мок-отзыва */
+function pickBrandReply(review, boothId, idx) {
+  if (review.brandReply) return review.brandReply;
+  // Для отзывов без явного ответа — выбираем по индексу
+  const seed = (boothId * 7 + idx * 13) % 5;
+  // Возвращаем null, чтобы не все отзывы имели ответ бренда
+  if (seed !== 0) return null;
+  return { ru: I18N.ru.brand.replies[seed], by: I18N.by.brand.replies[seed] };
+}
+
+/* =========================================================
+   API-СЛОЙ
+   ========================================================= */
+const api = {
+  getBooths: () => Promise.resolve(BOOTHS.map(b => ({ ...b, ...getBoothStatus(b.id) }))),
+  createSession: (data) => {
+    const session = {
+      id: 'S-' + Date.now(),
+      backupCode: generateBackupCode(),
+      qrSeed: Math.floor(Math.random() * 10000),
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 30 * 60 * 1000,
+      ...data,
+    };
+    localStorage.setItem('pc_session', JSON.stringify(session));
+    return Promise.resolve(session);
+  },
+  getActiveSession: () => {
+    const s = localStorage.getItem('pc_session');
+    if (!s) return Promise.resolve(null);
+    const session = JSON.parse(s);
+    if (session.expiresAt < Date.now()) {
+      localStorage.removeItem('pc_session');
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(session);
+  },
+  startSession: (sessionId) => Promise.resolve({ success: true }),
+  cancelSession: () => {
+    localStorage.removeItem('pc_session');
+    return Promise.resolve({ success: true });
+  },
+  getProfile: () => {
+    const s = localStorage.getItem('pc_profile');
+    return Promise.resolve(s ? JSON.parse(s) : null);
+  },
+  saveProfile: (p) => {
+    localStorage.setItem('pc_profile', JSON.stringify(p));
+    return Promise.resolve(p);
+  },
+};
+
+/* =========================================================
+   ЛОГОТИП
+   ========================================================= */
+function Logo({ size = 48 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-label="Пара чысціць">
+      <rect x="14" y="10" width="36" height="48" rx="4" fill="var(--navy)" />
+      <rect x="18" y="14" width="28" height="4" rx="1" fill="var(--sky)" />
+      <rect x="20" y="24" width="10" height="28" rx="1" fill="var(--ice)" />
+      <rect x="34" y="24" width="10" height="28" rx="1" fill="var(--ice)" />
+      <rect x="30" y="38" width="4" height="6" fill="var(--sky)" />
+    </svg>
+  );
+}
+
+/* =========================================================
+   ОНБОРДИНГ
+   ========================================================= */
+function Onboarding({ onFinish }) {
+  const { t } = useContext(AppContext);
+  const [step, setStep] = useState(0);
+
+  return (
+    <div className="onboarding">
+      {step === 0 && (
+        <>
+          <div className="logo-big">
+            <svg width="120" height="120" viewBox="0 0 64 64">
+              <rect x="14" y="10" width="36" height="48" rx="4" fill="#4fc3f7" />
+              <rect x="18" y="14" width="28" height="4" rx="1" fill="#ffffff" />
+              <rect x="20" y="24" width="10" height="28" rx="1" fill="#0a2540" />
+              <rect x="34" y="24" width="10" height="28" rx="1" fill="#0a2540" />
+              <rect x="30" y="38" width="4" height="6" fill="#ffffff" />
+            </svg>
+          </div>
+          <h1>Пара чысціць</h1>
+          <div className="slogan">{t.onboarding.slogan}</div>
+          <p>{t.onboarding.essence}</p>
+          <div className="onboarding-dots">
+            <span className="active"></span><span></span>
+          </div>
+          <button className="btn btn-primary" style={{ background: 'var(--sky)', color: 'var(--navy)', maxWidth: 280 }} onClick={() => setStep(1)}>
+            {t.onboarding.next}
+          </button>
+        </>
+      )}
+      {step === 1 && (
+        <>
+          <h1 style={{ fontSize: 24, marginBottom: 16 }}>{t.onboarding.howTitle}</h1>
+          <div className="steps">
+            {t.onboarding.steps.map((s, i) => (
+              <div key={i} className="step">
+                <div className="step-num">{i + 1}</div>
+                <div className="step-text"><strong>{s.t}</strong> — {s.d}</div>
+              </div>
+            ))}
+          </div>
+          <div className="pay-hint">{t.onboarding.payHint}</div>
+          <div className="onboarding-dots">
+            <span></span><span className="active"></span>
+          </div>
+          <button className="btn btn-primary" style={{ background: 'var(--sky)', color: 'var(--navy)', maxWidth: 280 }} onClick={onFinish}>
+            {t.onboarding.start}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* =========================================================
+   ИКОНКИ
+   ========================================================= */
+const Icons = {
+  map: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>,
+  clean: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v6m0 0l-3-3m3 3l3-3M5 12h14M7 16h10M9 20h6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  cab: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.418 3.582-8 8-8s8 3.582 8 8"/></svg>,
+  more: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>,
+};
+
+/* =========================================================
+   НОВОЕ: компонент ответа бренда
+   ========================================================= */
+function BrandReply({ reply, lang }) {
+  if (!reply) return null;
+  const text = reply[lang] || reply.ru;
+  return (
+    <div className="brand-reply">
+      <div className="brand-reply-head">
+        <svg className="logo-mini" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="14" y="10" width="36" height="48" rx="4" fill="var(--blue)" />
+          <rect x="18" y="14" width="28" height="4" rx="1" fill="var(--sky)" />
+          <rect x="20" y="24" width="10" height="28" rx="1" fill="var(--ice)" />
+          <rect x="34" y="24" width="10" height="28" rx="1" fill="var(--ice)" />
+        </svg>
+        <span>Пара чысціць</span>
+      </div>
+      <div>{text}</div>
+    </div>
+  );
+}
+
+/* =========================================================
+   НОВОЕ: компонент отзыва недели (на вкладке Карта)
+   ========================================================= */
+function ReviewOfTheWeekCard() {
+  const { t, lang } = useContext(AppContext);
+  const rotw = useMemo(() => getReviewOfTheWeek(), []);
+  if (!rotw) return null;
+  const booth = BOOTHS.find(b => b.id === rotw.boothId);
+  const text = rotw.text[lang] || rotw.text.ru;
+  return (
+    <div className="rotw-card">
+      <div className="rotw-quote">“</div>
+      <div className="rotw-body">
+        <div className="rotw-label">{t.map.reviewOfTheWeek}</div>
+        <div className="rotw-text">{text}</div>
+        <div className="rotw-meta">
+          <span>{rotw.name}</span>
+          <span className="dot"></span>
+          <span>{booth?.name[lang]}</span>
+          <span className="dot"></span>
+          <span style={{ color: '#f5a623' }}>{'★'.repeat(rotw.stars)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
+   ВКЛАДКА «КАРТА»
+   ========================================================= */
+function MapTab({ onBoothSelect }) {
+  const { t, lang } = useContext(AppContext);
+  const [booths, setBooths] = useState(BOOTHS.map(b => ({ ...b, ...getBoothStatus(b.id) })));
+  const [view, setView] = useState('map');
+  const [onlyFree, setOnlyFree] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const mapRef = useRef(null);
+  const mapInstance = useRef(null);
+  const markersRef = useRef({});
+  const [, setTick] = useState(0);
+  // Триггер для перерисовки карточки будки при добавлении отзыва
+  const [reviewsRev, setReviewsRev] = useState(0);
+
+  useEffect(() => {
+    if (view !== 'map') return;
+    const timer = setTimeout(() => {
+      if (!mapRef.current) return;
+      if (mapInstance.current) { mapInstance.current.invalidateSize(); return; }
+      const L = window.L;
+      if (!L) return;
+      const map = L.map(mapRef.current, { zoomControl: false }).setView([53.9045, 27.5655], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OSM', maxZoom: 19,
+      }).addTo(map);
+      mapInstance.current = map;
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [view]);
+
+  useEffect(() => {
+    if (!mapInstance.current || view !== 'map') return;
+    const L = window.L;
+    Object.values(markersRef.current).forEach(m => m.remove());
+    markersRef.current = {};
+    const filtered = onlyFree ? booths.filter(b => b.status === 'free') : booths;
+    filtered.forEach(b => {
+      const color = b.status === 'free' ? '#2ecc71' : b.status === 'busy' ? '#f39c12' : '#8a97ab';
+      const icon = L.divIcon({
+        className: '',
+        html: '<div style="width:28px;height:28px;border-radius:50%;background:' + color + ';border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);"></div>',
+        iconSize: [28, 28], iconAnchor: [14, 14],
+      });
+      const marker = L.marker([b.lat, b.lng], { icon }).addTo(mapInstance.current);
+      marker.on('click', () => setSelected(b));
+      markersRef.current[b.id] = marker;
+    });
+  }, [booths, view, onlyFree]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setBooths(BOOTHS.map(b => ({ ...b, ...getBoothStatus(b.id) })));
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const i = setInterval(() => setTick(x => x + 1), 1000);
+    return () => clearInterval(i);
+  }, []);
+
+  // Подписка на события добавления отзыва (чтобы обновлять рейтинг в открытой карточке)
+  useEffect(() => {
+    const handler = () => setReviewsRev(r => r + 1);
+    window.addEventListener('pc-review-added', handler);
+    return () => window.removeEventListener('pc-review-added', handler);
+  }, []);
+
+  const isWinter = isWinterSeason();
+  const bannerText = isWinter ? t.map.winterBanner : t.map.summerBanner;
+  const filteredList = onlyFree ? booths.filter(b => b.status === 'free') : booths;
+
+  return (
+    <div className="map-wrap" style={{ height: '100%' }}>
+      {view === 'map' ? (
+        <>
+          <div id="map" ref={mapRef}></div>
+          <div className="map-banner">
+            <span className="emoji">{isWinter ? '❄️' : '🌧️'}</span>
+            <span>{bannerText}</span>
+          </div>
+          {/* ===== НОВОЕ: отзыв недели ===== */}
+          <ReviewOfTheWeekCard />
+          <div className="map-toggle" onClick={() => setView('list')}>
+            <Icons.map style={{ width: 14, height: 14 }} />
+            {t.map.listView}
+          </div>
+          <div className="map-filters">
+            <div className={'chip' + (onlyFree ? ' active' : '')} onClick={() => setOnlyFree(!onlyFree)}>
+              <span className="status-dot" style={{ background: onlyFree ? 'white' : 'var(--success)' }}></span>
+              {t.map.onlyFree}
+            </div>
+          </div>
+        </>
+      ) : (
+        <div style={{ paddingTop: 'calc(16px + var(--safe-top))' }}>
+          <div style={{ padding: '0 16px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h2 style={{ fontSize: 22, fontWeight: 700 }}>{t.tabs.map}</h2>
+            <div className="chip" onClick={() => setView('map')}>
+              <Icons.map style={{ width: 14, height: 14 }} />
+              {t.map.mapView}
+            </div>
+          </div>
+          <div style={{ padding: '0 16px 8px' }}>
+            <div className={'chip' + (onlyFree ? ' active' : '')} onClick={() => setOnlyFree(!onlyFree)} style={{ display: 'inline-flex' }}>
+              <span className="status-dot" style={{ background: onlyFree ? 'white' : 'var(--success)' }}></span>
+              {t.map.onlyFree}
+            </div>
+          </div>
+          {filteredList.map(b => {
+            const statusText = b.status === 'free' ? t.map.free : b.status === 'busy' ? t.map.busy : t.map.offline;
+            const statusClass = b.status === 'free' ? 'status-free' : b.status === 'busy' ? 'status-busy' : 'status-offline';
+            return (
+              <div key={b.id} className="booth-list-item" onClick={() => setSelected(b)}>
+                <div className="booth-list-info">
+                  <div className="booth-list-name">{b.name[lang]}</div>
+                  <div className="booth-list-addr">{b.address[lang]}</div>
+                </div>
+                <div>
+                  <div className={'status-badge ' + statusClass}>
+                    <span className="status-dot"></span>
+                    {b.status === 'busy' ? t.map.freeIn.replace('{n}', b.waitMin) : statusText}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ===== ОБНОВЛЕНО: карточка будки с рейтингом, статистикой тегов, ответами бренда ===== */}
+      {selected && (
+        <BoothSheet
+          booth={selected}
+          lang={lang}
+          t={t}
+          onClose={() => setSelected(null)}
+          onConfigure={() => { onBoothSelect(selected.id); setSelected(null); }}
+          reviewsRev={reviewsRev}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ===== НОВОЕ: вынесенный компонент карточки будки ===== */
+function BoothSheet({ booth, lang, t, onClose, onConfigure, reviewsRev }) {
+  // Пересчитываем рейтинг и отзывы при каждом открытии и при добавлении нового отзыва
+  const ratingData = useMemo(() => getBoothRating(booth.id), [booth.id, reviewsRev]);
+  const tagStats = useMemo(() => getResultTagStats(booth.id), [booth.id, reviewsRev]);
+  const allReviews = useMemo(() => getAllReviewsForBooth(booth.id), [booth.id, reviewsRev]);
+
+  const statusText = booth.status === 'free' ? t.map.free : booth.status === 'busy' ? t.map.busy : t.map.offline;
+  const statusClass = booth.status === 'free' ? 'status-free' : booth.status === 'busy' ? 'status-busy' : 'status-offline';
+
+  return (
+    <div className="booth-sheet">
+      <div className="handle"></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="booth-name">{booth.name[lang]}</div>
+          <div className="booth-address">{booth.address[lang]}</div>
+        </div>
+        <button onClick={onClose} style={{ padding: 8, color: 'var(--muted)', fontSize: 20, flexShrink: 0 }}>✕</button>
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4, flexWrap: 'wrap' }}>
+        <div className={'status-badge ' + statusClass}>
+          <span className="status-dot"></span>
+          {booth.status === 'busy' ? t.map.freeIn.replace('{n}', booth.waitMin) : statusText}
+        </div>
+      </div>
+
+      {/* ===== НОВОЕ: блок рейтинга ===== */}
+      <div className="rating-block">
+        <div className="rating-big">{ratingData.rating.toFixed(1)}</div>
+        <div className="rating-meta">
+          <div className="rating-stars">{'★'.repeat(Math.round(ratingData.rating))}{'☆'.repeat(5 - Math.round(ratingData.rating))}</div>
+          <div className="rating-count">{ratingData.count} {t.map.ratings}</div>
+        </div>
+      </div>
+
+      {/* ===== НОВОЕ: статистика тегов ===== */}
+      {tagStats.length > 0 && (
+        <div className="tag-stats">
+          {tagStats.map(s => (
+            <div key={s.tag} className="tag-stat-chip">
+              <span>{t.resultTags[s.tag] || s.tag}</span>
+              <span className="percent">— {s.percent}%</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+        <a href={'https://maps.google.com/?q=' + booth.lat + ',' + booth.lng} target="_blank" rel="noopener" className="btn btn-secondary btn-sm" style={{ flex: 1, textDecoration: 'none' }}>
+          {t.map.route}
+        </a>
+        <button className="btn btn-primary btn-sm" style={{ flex: 1 }} onClick={onConfigure}>
+          {t.map.startHere}
+        </button>
+      </div>
+
+      <div className="reviews">
+        <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8, color: 'var(--text-2)' }}>{t.map.reviews}</div>
+        {allReviews.map((r, i) => {
+          const reply = r.isUser ? null : pickBrandReply(r, booth.id, i);
+          return (
+            <div key={(r.id || 'm-' + i)} className="review">
+              <div className="review-head">
+                <div className="review-name">
+                  {r.isUser ? (lang === 'ru' ? 'Вы' : 'Вы') : r.name}
+                  {r.isUser && <span className="review-you-badge">{lang === 'ru' ? 'Вы' : 'Вы'}</span>}
+                </div>
+                <span className="review-date">{r.isUser ? (lang === 'ru' ? 'только что' : 'толькі што') : (r.date[lang] || r.date.ru)}</span>
+              </div>
+              <div className="review-stars">{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</div>
+              <div className="review-text">
+                {r.isUser
+                  ? (r.comment || (lang === 'ru' ? 'Ваш отзыв' : 'Ваш водгук'))
+                  : (r.text[lang] || r.text.ru)}
+              </div>
+              {/* Эмодзи-теги результата */}
+              {r.resultTags && r.resultTags.length > 0 && (
+                <div className="review-result-tags">
+                  {r.resultTags.map(tag => (
+                    <span key={tag} className="result-tag">{t.resultTags[tag] || tag}</span>
+                  ))}
+                </div>
+              )}
+              {/* Ответ бренда */}
+              <BrandReply reply={reply} lang={lang} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
+   ВКЛАДКА «ЧИСТКА»
+   ========================================================= */
+function CleanTab({ selectedBoothId, setSelectedBoothId, onRated }) {
+  const { t, lang, profile } = useContext(AppContext);
+  const [step, setStep] = useState(0);
+  const [boothId, setBoothId] = useState(selectedBoothId || BOOTHS[0].id);
+  const [shoeType, setShoeType] = useState(null);
+  const [mode, setMode] = useState(null);
+  const [addons, setAddons] = useState({ chamomile: false, tree: false });
+  const [session, setSession] = useState(null);
+  const [activeSession, setActiveSession] = useState(null);
+  const [countdown, setCountdown] = useState('');
+  const [progressStep, setProgressStep] = useState(-1);
+  const [rating, setRating] = useState(0);
+  const [tags, setTags] = useState([]);
+  const [comment, setComment] = useState('');
+  const [showResult, setShowResult] = useState(false);
+
+  useEffect(() => {
+    api.getActiveSession().then(s => {
+      if (s) { setActiveSession(s); setSession(s); setStep(4); }
+    });
+  }, []);
+
+  useEffect(() => { if (selectedBoothId) setBoothId(selectedBoothId); }, [selectedBoothId]);
+
+  useEffect(() => {
+    if (!activeSession) return;
+    const update = () => {
+      const left = activeSession.expiresAt - Date.now();
+      if (left <= 0) { setActiveSession(null); setSession(null); setStep(0); return; }
+      const m = Math.floor(left / 60000);
+      const s = Math.floor((left % 60000) / 1000);
+      setCountdown(m + ':' + String(s).padStart(2, '0'));
+    };
+    update();
+    const i = setInterval(update, 1000);
+    return () => clearInterval(i);
+  }, [activeSession]);
+
+  const booth = BOOTHS.find(b => b.id === boothId);
+  const boothStatus = getBoothStatus(boothId);
+  const nearestFree = BOOTHS.find(b => b.id !== boothId && getBoothStatus(b.id).status === 'free');
+
+  const modePrice = (() => {
+    if (mode === 'standard') return 2.5;
+    if (mode === 'deo') return 3;
+    if (mode === 'drySurface') return 1.5;
+    if (mode === 'dryDeep') return 2.5;
+    return 0;
+  })();
+  const premiumPrice = (addons.chamomile ? 0.5 : 0) + (addons.tree ? 0.5 : 0);
+  const total = modePrice + premiumPrice;
+
+  const scent = addons.chamomile ? (lang === 'ru' ? 'ромашкой' : 'рамонак') : addons.tree ? (lang === 'ru' ? 'чайным деревом' : 'гарбатным дрэвам') : (lang === 'ru' ? 'свежестью' : 'свежасцю');
+
+  const handleCreateSession = async () => {
+    const data = { boothId, shoeType, mode, addons, total };
+    const s = await api.createSession(data);
+    setSession(s);
+    setActiveSession(s);
+    setStep(4);
+  };
+
+  const handleCancelSession = async () => {
+    await api.cancelSession();
+    setSession(null); setActiveSession(null);
+    setStep(0); setShoeType(null); setMode(null);
+    setAddons({ chamomile: false, tree: false });
+  };
+
+  const handleStartCleaning = async () => {
+    await api.startSession(session.id);
+    setProgressStep(0);
+    setShowResult(false);
+  };
+
+  useEffect(() => {
+    if (progressStep < 0 || progressStep >= 5) return;
+    const tm = setTimeout(() => {
+      if (progressStep === 4) {
+        setShowResult(true);
+        if (profile) {
+          const newHistory = [{ date: new Date().toISOString().slice(0, 10), booth: session.boothId, type: session.shoeType, mode: session.mode, addons: Object.entries(session.addons).filter(([k, v]) => v).map(([k]) => k), rating: 0, price: session.total }, ...(profile.history || [])];
+          const newProfile = { ...profile, history: newHistory, points: profile.points + 10 };
+          localStorage.setItem('pc_profile', JSON.stringify(newProfile));
+        }
+        setProgressStep(-1);
+      } else {
+        setProgressStep(p => p + 1);
+      }
+    }, 4000);
+    return () => clearTimeout(tm);
+  }, [progressStep]);
+
+  /* ===== ОБНОВЛЕНО: сохраняем отзыв в localStorage и уведомляем карту ===== */
+  const submitRating = async (r) => {
+    // Сохраняем пользовательский отзыв
+    const userReview = {
+      id: 'u-' + Date.now(),
+      boothId: session.boothId,
+      stars: r.stars,
+      tags: r.tags,
+      // Эмодзи-теги результата: автоматически добавляем в зависимости от выбранного режима/добавок
+      resultTags: buildResultTags(session, r.tags),
+      comment: r.comment,
+      date: new Date().toISOString(),
+      isUser: true,
+    };
+    saveUserReview(userReview);
+    // Уведомляем карту, что нужно перерисовать рейтинг
+    window.dispatchEvent(new Event('pc-review-added'));
+
+    if (profile) {
+      const p = JSON.parse(localStorage.getItem('pc_profile'));
+      if (p && p.history && p.history[0]) {
+        p.history[0].rating = r.stars;
+        localStorage.setItem('pc_profile', JSON.stringify(p));
+      }
+    }
+    setShowResult(false);
+    await api.cancelSession();
+    setSession(null); setActiveSession(null);
+    setStep(0); setShoeType(null); setMode(null);
+    setAddons({ chamomile: false, tree: false });
+    setRating(0); setTags([]); setComment('');
+  };
+
+  /* ===== НОВОЕ: построение эмодзи-тегов результата на основе настроек сеанса и тегов ===== */
+  function buildResultTags(sess, userTags) {
+    const result = [];
+    // «блеск» — почти всегда после чистки
+    result.push('shine');
+    // «сухость» — если была сушка или стандартная чистка (там есть обдув)
+    if (sess.mode === 'drySurface' || sess.mode === 'dryDeep' || sess.mode === 'standard' || sess.mode === 'deo') {
+      result.push('dry');
+    }
+    // «запах» — если выбраны премиум-добавки
+    if (sess.addons.chamomile || sess.addons.tree) {
+      result.push('scent');
+    }
+    return result;
+  }
+
+  const shoeTypes = [
+    { id: 'leather', emoji: '👞' },
+    { id: 'suede', emoji: '🥾' },
+    { id: 'textile', emoji: '👟' },
+    { id: 'nubuck', emoji: '👢' },
+    { id: 'rubber', emoji: '🥿' },
+  ];
+
+  const getModeInfo = (id) => {
+    const map = {
+      standard: { name: t.clean.standard, desc: t.clean.standardDesc, price: 2.5 },
+      deo: { name: t.clean.deo, desc: t.clean.deoDesc, price: 3 },
+      drySurface: { name: t.clean.drySurface, desc: t.clean.drySurfaceDesc, price: 1.5 },
+      dryDeep: { name: t.clean.dryDeep, desc: t.clean.dryDeepDesc, price: 2.5 },
+    };
+    return map[id];
+  };
+
+  if (activeSession && step === 4) {
+    const sessBooth = BOOTHS.find(b => b.id === activeSession.boothId);
+    const sessMode = getModeInfo(activeSession.mode);
+    const qrCells = generateQrPattern(activeSession.qrSeed);
+
+    if (showResult) {
+      return (
+        <div>
+          <div className="screen-header">
+            <div className="screen-title">{t.clean.title}</div>
+          </div>
+          <div className="cleaning-progress">
+            <div style={{ fontSize: 64 }}>✨</div>
+            <div style={{ fontSize: 20, fontWeight: 700, margin: '16px 0 8px' }}>{t.clean.result.replace('{scent}', scent)}</div>
+            {profile && <div style={{ fontSize: 14, color: 'var(--success)', fontWeight: 600 }}>{t.clean.pointsEarned}</div>}
+          </div>
+          <div style={{ padding: '0 24px' }}>
+            <div style={{ fontSize: 18, fontWeight: 700, textAlign: 'center', marginBottom: 12 }}>{t.clean.rate}</div>
+            <div className="stars-input">
+              {[1, 2, 3, 4, 5].map(n => (
+                <span key={n} className={'star' + (rating >= n ? ' active' : '')} onClick={() => setRating(n)}>★</span>
+              ))}
+            </div>
+            <div className="tag-grid">
+              {t.clean.tags.map((tag, i) => (
+                <div key={i} className={'tag' + (tags.includes(tag) ? ' selected' : '')} onClick={() => setTags(tags.includes(tag) ? tags.filter(x => x !== tag) : [...tags, tag])}>{tag}</div>
+              ))}
+            </div>
+            <textarea className="input" rows="3" placeholder={t.clean.comment} value={comment} onChange={e => setComment(e.target.value)} style={{ resize: 'none' }}></textarea>
+            <button className="btn btn-primary" onClick={() => submitRating({ stars: rating, tags, comment })} disabled={!rating}>{t.clean.send}</button>
+          </div>
+        </div>
+      );
+    }
+
+    if (progressStep >= 0) {
+      return (
+        <div>
+          <div className="screen-header">
+            <div className="screen-title">{t.clean.cleaningStarts}</div>
+          </div>
+          <div className="cleaning-progress">
+            <div className="booth-svg-wrap">
+              <svg viewBox="0 0 200 280" width="200" height="280">
+                <rect x="40" y="20" width="120" height="240" rx="8" fill="var(--navy)" />
+                <rect x="50" y="30" width="100" height="10" rx="2" fill={progressStep >= 0 ? 'var(--sky)' : 'var(--border)'} />
+                <rect x="55" y="60" width="40" height="180" rx="4" fill={progressStep >= 1 ? 'var(--ice)' : 'var(--border)'} />
+                <rect x="105" y="60" width="40" height="180" rx="4" fill={progressStep >= 1 ? 'var(--ice)' : 'var(--border)'} />
+                <rect x="55" y="180" width="40" height="15" rx="3" fill={progressStep >= 2 ? 'var(--blue)' : 'var(--border)'} />
+                <rect x="105" y="180" width="40" height="15" rx="3" fill={progressStep >= 2 ? 'var(--blue)' : 'var(--border)'} />
+                {progressStep >= 3 && (
+                  <>
+                    <circle cx="75" cy="120" r="5" fill="var(--sky)" opacity="0.6"><animate attributeName="cy" from="140" to="80" dur="2s" repeatCount="indefinite" /><animate attributeName="opacity" from="0.8" to="0" dur="2s" repeatCount="indefinite" /></circle>
+                    <circle cx="125" cy="120" r="5" fill="var(--sky)" opacity="0.6"><animate attributeName="cy" from="140" to="80" dur="2s" begin="0.5s" repeatCount="indefinite" /><animate attributeName="opacity" from="0.8" to="0" dur="2s" begin="0.5s" repeatCount="indefinite" /></circle>
+                  </>
+                )}
+                <rect x="70" y="250" width="60" height="8" rx="2" fill={progressStep >= 4 ? 'var(--success)' : 'var(--border)'} />
+              </svg>
+            </div>
+            <div className="progress-steps">
+              {t.onboarding.steps.map((s, i) => (
+                <div key={i} className={'progress-step' + (i === progressStep ? ' active' : i < progressStep ? ' done' : '')}>
+                  <div className="num">{i < progressStep ? '✓' : i + 1}</div>
+                  <div style={{ fontSize: 14 }}>{s.t}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div>
+        <div className="screen-header">
+          <div className="screen-title">{t.clean.title}</div>
+          <div className="screen-subtitle">{t.clean.activeSession}</div>
+        </div>
+
+        <div className="active-session-card">
+          <h4>{t.clean.sessionTitle}</h4>
+          <div className="booth">{sessBooth?.name[lang]}</div>
+          <div className="mode">{t.shoes[activeSession.shoeType]} · {sessMode?.name}</div>
+          <div className="code-row">
+            <div>
+              <div className="label">{t.clean.backupCode}</div>
+              <div className="val">{activeSession.backupCode}</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div className="label">{t.clean.validFor}</div>
+              <div className="val">{countdown}</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="qr-box">
+          {qrCells.map((isBlack, i) => <div key={i} className={isBlack ? '' : 'w'}></div>)}
+        </div>
+        <div style={{ padding: '0 20px', fontSize: 13, color: 'var(--text-2)', textAlign: 'center' }}>{t.clean.sessionDesc}</div>
+
+        <div className="summary">
+          <div className="summary-row"><span>{t.clean.booth}</span><span>{sessBooth?.name[lang]}</span></div>
+          <div className="summary-row"><span>{t.clean.type}</span><span>{t.shoes[activeSession.shoeType]}</span></div>
+          <div className="summary-row"><span>{t.clean.mode}</span><span>{sessMode?.name}</span></div>
+          {activeSession.addons.chamomile && <div className="summary-row"><span>🌼 {lang === 'ru' ? 'Ромашка' : 'Рамонкі'}</span><span>+0,5 BYN</span></div>}
+          {activeSession.addons.tree && <div className="summary-row"><span>🌿 {lang === 'ru' ? 'Чайное дерево' : 'Гарбатнае дрэва'}</span><span>+0,5 BYN</span></div>}
+          <div className="summary-row total"><span>{t.clean.total}</span><span>{activeSession.total.toFixed(1)} BYN</span></div>
+        </div>
+
+        <div className="pay-note">
+          <span className="icon">💳</span>
+          <span>{t.clean.payOnBooth}</span>
+        </div>
+
+        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <button className="btn btn-primary" onClick={handleStartCleaning}>{t.clean.atBooth}</button>
+          <button className="btn btn-ghost" onClick={handleCancelSession}>{t.clean.cancelSession}</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="screen-header">
+        <div className="screen-title">{t.clean.title}</div>
+        <div className="screen-subtitle">{t.clean.subtitle}</div>
+      </div>
+
+      {step < 4 && (
+        <div className="stepper">
+          {[0, 1, 2, 3].map(i => (
+            <div key={i} className={'stepper-bar' + (i < step ? ' done' : i === step ? ' active' : '')}></div>
+          ))}
+        </div>
+      )}
+
+      {step === 0 && (
+        <div style={{ padding: 16 }}>
+          <div style={{ fontWeight: 600, marginBottom: 12, fontSize: 15 }}>{t.clean.chooseBooth}</div>
+          {boothStatus.status !== 'free' && nearestFree && (
+            <div className="hint-banner" style={{ marginBottom: 12 }}>
+              {t.clean.occupiedHint}
+              <div style={{ marginTop: 4, fontWeight: 600, color: 'var(--blue)', cursor: 'pointer' }} onClick={() => { setBoothId(nearestFree.id); setSelectedBoothId(nearestFree.id); }}>→ {nearestFree.name[lang]}</div>
+            </div>
+          )}
+          {BOOTHS.map(b => {
+            const st = getBoothStatus(b.id);
+            return (
+              <div key={b.id} className="mode-card" style={{ margin: '0 0 10px' }} onClick={() => { setBoothId(b.id); setSelectedBoothId(b.id); setStep(1); }}>
+                <div className="mode-info">
+                  <div className="mode-name">{b.name[lang]}</div>
+                  <div className="mode-desc">{b.address[lang]}</div>
+                </div>
+                <div className={'status-badge ' + (st.status === 'free' ? 'status-free' : st.status === 'busy' ? 'status-busy' : 'status-offline')}>
+                  <span className="status-dot"></span>
+                  {st.status === 'free' ? t.map.free : st.status === 'busy' ? t.map.freeIn.replace('{n}', st.waitMin) : t.map.offline}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {step === 1 && (
+        <div>
+          <div style={{ padding: '16px 16px 8px', fontWeight: 600, fontSize: 15 }}>{t.clean.chooseType}</div>
+          <div className="option-grid">
+            {shoeTypes.map(s => (
+              <div key={s.id} className={'option-card' + (shoeType === s.id ? ' selected' : '')} onClick={() => { setShoeType(s.id); setStep(2); }}>
+                <div className="emoji">{s.emoji}</div>
+                <div className="label">{t.shoes[s.id]}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div>
+          <div style={{ padding: '16px 16px 8px', fontWeight: 600, fontSize: 15 }}>{t.clean.chooseMode}</div>
+          {['standard', 'deo', 'drySurface', 'dryDeep'].map(id => {
+            const m = getModeInfo(id);
+            return (
+              <div key={id} className="mode-card" onClick={() => { setMode(id); setStep(3); }}>
+                <div className="mode-info">
+                  <div className="mode-name">{m.name}</div>
+                  <div className="mode-desc">{m.desc}</div>
+                </div>
+                <div className="mode-price">{m.price.toFixed(1)} BYN</div>
+              </div>
+            );
+          })}
+          <div className="pay-note">
+            <span className="icon">💳</span>
+            <span>{t.clean.payOnBooth}</span>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div>
+          <div style={{ padding: '16px 16px 8px', fontWeight: 600, fontSize: 15 }}>{t.clean.addons}</div>
+          <div style={{ padding: '0 16px 8px', fontSize: 13, color: 'var(--text-2)' }}>{t.clean.baseIncluded}</div>
+          <div className="addon-row">
+            <div className="addon-icon">🍋</div>
+            <div className="addon-info">
+              <div className="addon-name">{lang === 'ru' ? 'Лимонная кислота' : 'Лімонная кіслата'}</div>
+              <div className="addon-desc">{lang === 'ru' ? 'Удаляет соляные разводы' : 'Выдаляе салёныя разводы'}</div>
+            </div>
+            <div className="addon-price">{lang === 'ru' ? 'включено' : 'уключана'}</div>
+          </div>
+          <div className="addon-row">
+            <div className="addon-icon">🥜</div>
+            <div className="addon-info">
+              <div className="addon-name">{lang === 'ru' ? 'Мыльный орех' : 'Мыльны арэх'}</div>
+              <div className="addon-desc">{lang === 'ru' ? 'Натуральное очищение' : 'Натуральнае ачышчэнне'}</div>
+            </div>
+            <div className="addon-price">{lang === 'ru' ? 'включено' : 'уключана'}</div>
+          </div>
+          <div style={{ padding: '16px 16px 8px', fontWeight: 600, fontSize: 14, color: 'var(--text-2)' }}>{t.clean.premium}</div>
+          <div className="addon-row">
+            <div className="addon-icon">🌼</div>
+            <div className="addon-info">
+              <div className="addon-name">{lang === 'ru' ? 'Ромашка' : 'Рамонкі'}</div>
+              <div className="addon-desc">{lang === 'ru' ? 'Мягкий аромат, уход за кожей' : 'Мяккі водар, догляд за скурай'}</div>
+            </div>
+            <div className="addon-price">+0,5 BYN</div>
+            <div className={'addon-toggle' + (addons.chamomile ? ' on' : '')} onClick={() => setAddons({ ...addons, chamomile: !addons.chamomile })}></div>
+          </div>
+          <div className="addon-row">
+            <div className="addon-icon">🌿</div>
+            <div className="addon-info">
+              <div className="addon-name">{lang === 'ru' ? 'Чайное дерево' : 'Гарбатнае дрэва'}</div>
+              <div className="addon-desc">{lang === 'ru' ? 'Антибактериальный эффект' : 'Антыбактэрыяльны эфект'}</div>
+            </div>
+            <div className="addon-price">+0,5 BYN</div>
+            <div className={'addon-toggle' + (addons.tree ? ' on' : '')} onClick={() => setAddons({ ...addons, tree: !addons.tree })}></div>
+          </div>
+
+          <div className="summary">
+            <div className="summary-row"><span>{t.clean.booth}</span><span>{booth.name[lang]}</span></div>
+            <div className="summary-row"><span>{t.clean.type}</span><span>{t.shoes[shoeType]}</span></div>
+            <div className="summary-row"><span>{t.clean.mode}</span><span>{getModeInfo(mode).name}</span></div>
+            {addons.chamomile && <div className="summary-row"><span>🌼 {lang === 'ru' ? 'Ромашка' : 'Рамонкі'}</span><span>+0,5 BYN</span></div>}
+            {addons.tree && <div className="summary-row"><span>🌿 {lang === 'ru' ? 'Чайное дерево' : 'Гарбатнае дрэва'}</span><span>+0,5 BYN</span></div>}
+            <div className="summary-row total"><span>{t.clean.total}</span><span>{total.toFixed(1)} BYN</span></div>
+          </div>
+
+          <div className="pay-note">
+            <span className="icon">💳</span>
+            <span>{t.clean.payOnBooth}</span>
+          </div>
+
+          <div style={{ padding: 16 }}>
+            <button className="btn btn-primary" onClick={handleCreateSession}>{t.clean.confirm} →</button>
+          </div>
+        </div>
+      )}
+
+      {step > 0 && step < 4 && (
+        <div style={{ padding: '0 16px 16px' }}>
+          <button className="btn btn-ghost" onClick={() => setStep(step - 1)}>← {t.clean.back}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =========================================================
+   ВКЛАДКА «КАБИНЕТ»
+   ========================================================= */
+function CabinetTab() {
+  const { t, lang, profile, setProfile } = useContext(AppContext);
+  const [loginStep, setLoginStep] = useState(0);
+  const [phone, setPhone] = useState('');
+  const [code, setCode] = useState('');
+  const [showLogin, setShowLogin] = useState(false);
+
+  const greeting = t.cab[getGreetingKey()];
+  const freeCount = BOOTHS.filter(b => getBoothStatus(b.id).status === 'free').length;
+  const networkText = t.cab.network.replace('{free}', freeCount).replace('{total}', BOOTHS.length);
+
+  const handleLogin = () => {
+    const newProfile = {
+      phone, name: '', favBooth: null, points: 80,
+      sub10: { left: 6, until: '2026-12-31' },
+      subMonth: { until: '2027-01-15' },
+      history: [
+        { date: '2026-12-04', booth: 3, type: 'leather', mode: 'standard', addons: ['chamomile'], rating: 5, price: 3 },
+        { date: '2026-12-01', booth: 1, type: 'suede', mode: 'deo', addons: ['tree'], rating: 5, price: 3.5 },
+        { date: '2026-11-28', booth: 6, type: 'textile', mode: 'standard', addons: [], rating: 4, price: 2.5 },
+        { date: '2026-11-25', booth: 2, type: 'nubuck', mode: 'dryDeep', addons: [], rating: 5, price: 2.5 },
+      ],
+    };
+    setProfile(newProfile);
+    setShowLogin(false); setLoginStep(0);
+  };
+
+  const logout = () => { setProfile(null); localStorage.removeItem('pc_profile'); };
+
+  return (
+    <div>
+      <div className="greeting">
+        <h2>{greeting}{profile && profile.name ? ', ' + profile.name : ''} 👋</h2>
+        <p>{networkText}</p>
+      </div>
+
+      {!profile ? (
+        <div className="card">
+          <div style={{ textAlign: 'center', padding: '20px 0' }}>
+            <Logo size={64} />
+            <div style={{ marginTop: 16, fontSize: 15, color: 'var(--text-2)' }}>{t.cab.loginHint}</div>
+            <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => setShowLogin(true)}>{t.cab.loginBtn}</button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="points-card">
+            <div>
+              <div className="points-num">{profile.points}</div>
+              <div className="points-label">{t.cab.points}</div>
+            </div>
+            <div style={{ textAlign: 'right', fontSize: 13, opacity: 0.9, maxWidth: 180 }}>{t.cab.pointsHint}</div>
+          </div>
+
+          {profile.points >= 80 && profile.points < 100 && (
+            <div className="hint-banner">💡 {t.cab.hint80}</div>
+          )}
+
+          <div className="section-title">{t.cab.subscription}</div>
+          <div className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+              <div style={{ fontWeight: 600 }}>{t.cab.sub10}</div>
+              <div style={{ color: 'var(--blue)', fontWeight: 600 }}>{profile.sub10.left}</div>
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--text-2)' }}>{t.cab.sub10left.replace('{n}', profile.sub10.left).replace('{date}', profile.sub10.until)}</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4, fontStyle: 'italic' }}>{t.cab.sub10note}</div>
+          </div>
+          <div className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+              <div style={{ fontWeight: 600 }}>{t.cab.subMonth}</div>
+              <div style={{ color: 'var(--success)', fontWeight: 600 }}>✓</div>
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--text-2)' }}>{t.cab.subMonthStatus.replace('{date}', profile.subMonth.until)}</div>
+          </div>
+
+          <div className="section-title">{t.cab.history}</div>
+          {(profile.history || []).map((h, i) => {
+            const b = BOOTHS.find(x => x.id === h.booth);
+            return (
+              <div key={i} className="history-item">
+                <div className="history-main">
+                  <div className="history-date">{h.date}</div>
+                  <div className="history-title">{b?.name[lang]}</div>
+                  <div className="history-meta">{t.shoes[h.type]} · {h.mode}{h.addons && h.addons.length > 0 ? ' · ' + h.addons.join(', ') : ''}</div>
+                </div>
+                <div>
+                  <div className="history-price">−{h.price.toFixed(1)} BYN</div>
+                  <div style={{ fontSize: 12, color: '#f5a623' }}>{'★'.repeat(h.rating || 0)}</div>
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="card" style={{ marginTop: 16 }}>
+            <div style={{ fontWeight: 600, marginBottom: 12 }}>{t.cab.profile}</div>
+            <input className="input" placeholder={t.cab.name} value={profile.name || ''} onChange={e => setProfile({ ...profile, name: e.target.value })} />
+            <select className="input" value={profile.favBooth || ''} onChange={e => setProfile({ ...profile, favBooth: +e.target.value || null })}>
+              <option value="">{t.cab.favBooth}</option>
+              {BOOTHS.map(b => <option key={b.id} value={b.id}>{b.name[lang]}</option>)}
+            </select>
+            <button className="btn btn-secondary" onClick={() => api.saveProfile(profile)}>{t.cab.save}</button>
+          </div>
+
+          <div style={{ padding: 16 }}>
+            <button className="btn btn-ghost" onClick={logout}>{t.cab.logout}</button>
+          </div>
+        </>
+      )}
+
+      {showLogin && (
+        <div className="modal-backdrop" onClick={() => setShowLogin(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <h3>{t.cab.loginTitle}</h3>
+            {loginStep === 0 && (
+              <>
+                <input className="input" type="tel" placeholder="+375 __ ___ __ __" value={phone} onChange={e => setPhone(e.target.value)} />
+                <button className="btn btn-primary" onClick={() => setLoginStep(1)} disabled={phone.length < 6}>{t.cab.sendCode}</button>
+              </>
+            )}
+            {loginStep === 1 && (
+              <>
+                <div style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 8 }}>{t.cab.enterCode}</div>
+                <div className="demo-code">
+                  <div className="code">4258</div>
+                  <div className="hint">{t.cab.demoCode}</div>
+                </div>
+                <input className="input" type="tel" placeholder="____" value={code} onChange={e => setCode(e.target.value)} maxLength="4" />
+                <button className="btn btn-primary" onClick={handleLogin} disabled={code.length < 4}>{t.cab.confirm}</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =========================================================
+   ВКЛАДКА «ЕЩЁ»
+   ========================================================= */
+function MoreTab({ lang, setLang, theme, setTheme }) {
+  const { t, profile, setProfile } = useContext(AppContext);
+  const [openSection, setOpenSection] = useState(null);
+  const [openFaqIdx, setOpenFaqIdx] = useState(null);
+  const [showPartner, setShowPartner] = useState(false);
+  const [partnerData, setPartnerData] = useState({ name: '', org: '', phone: '', comment: '' });
+  const [partnerSent, setPartnerSent] = useState(false);
+
+  const toggleSection = (id) => setOpenSection(openSection === id ? null : id);
+
+  const sendPartner = () => {
+    const existing = JSON.parse(localStorage.getItem('pc_partners') || '[]');
+    existing.push({ ...partnerData, date: new Date().toISOString() });
+    localStorage.setItem('pc_partners', JSON.stringify(existing));
+    setPartnerSent(true);
+    setTimeout(() => { setShowPartner(false); setPartnerSent(false); setPartnerData({ name: '', org: '', phone: '', comment: '' }); }, 1500);
+  };
+
+  return (
+    <div>
+      <div className="screen-header">
+        <div className="screen-title">{t.more.title}</div>
+      </div>
+
+      <div className="menu-list">
+        <div className="menu-item" onClick={() => toggleSection('about')}>
+          <div className="menu-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+          <div className="menu-label">{t.more.about}</div>
+          <div className="menu-arrow">{openSection === 'about' ? '▲' : '▼'}</div>
+        </div>
+        {openSection === 'about' && (
+          <div style={{ padding: '0 16px 16px', fontSize: 14, color: 'var(--text-2)', lineHeight: 1.6 }}>
+            {t.more.aboutText.map((p, i) => <p key={i} style={{ marginBottom: 12 }}>{p}</p>)}
+          </div>
+        )}
+
+        <div className="menu-item" onClick={() => toggleSection('how')}>
+          <div className="menu-icon"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
+          <div className="menu-label">{t.more.how}</div>
+          <div className="menu-arrow">{openSection === 'how' ? '▲' : '▼'}</div>
+        </div>
+        {openSection === 'how' && (
+          <div style={{ padding: '0 16px 16px' }}>
+            <div style={{ textAlign: 'center', margin: '12px 0' }}>
+              <svg viewBox="0 0 200 280" width="180" height="240">
+                <rect x="40" y="20" width="120" height="240" rx="8" fill="var(--navy)" />
+                <rect x="50" y="30" width="100" height="10" rx="2" fill="var(--sky)" />
+                <rect x="55" y="60" width="40" height="180" rx="4" fill="var(--ice)" />
+                <rect x="105" y="60" width="40" height="180" rx="4" fill="var(--ice)" />
+                <rect x="55" y="180" width="40" height="15" rx="3" fill="var(--blue)" />
+                <rect x="105" y="180" width="40" height="15" rx="3" fill="var(--blue)" />
+                <circle cx="75" cy="120" r="5" fill="var(--sky)" opacity="0.6" />
+                <circle cx="125" cy="120" r="5" fill="var(--sky)" opacity="0.6" />
+                <rect x="70" y="250" width="60" height="8" rx="2" fill="var(--success)" />
+              </svg>
+            </div>
+            {t.onboarding.steps.map((s, i) => (
+              <div key={i} style={{ display: 'flex', gap: 12, padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
+                <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--blue)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, flexShrink: 0 }}>{i + 1}</div>
+                <div style={{ fontSize: 14 }}><strong>{s.t}</strong> — {s.d}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="menu-item" onClick={() => toggleSection('faq')}>
+          <div className="menu-icon"><svg viewBox="0 0 24 24"><path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+          <div className="menu-label">{t.more.faq}</div>
+          <div className="menu-arrow">{openSection === 'faq' ? '▲' : '▼'}</div>
+        </div>
+        {openSection === 'faq' && (
+          <div style={{ padding: '0 16px 16px' }}>
+            {t.more.faqItems.map((f, i) => (
+              <div key={i} className={'accordion' + (openFaqIdx === i ? ' open' : '')} onClick={() => setOpenFaqIdx(openFaqIdx === i ? null : i)}>
+                <div className="accordion-head">
+                  <span>{f.q}</span>
+                  <span className="accordion-arrow">▼</span>
+                </div>
+                <div className="accordion-body">{f.a}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="menu-item" onClick={() => toggleSection('settings')}>
+          <div className="menu-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+          <div className="menu-label">{t.more.settings}</div>
+          <div className="menu-arrow">{openSection === 'settings' ? '▲' : '▼'}</div>
+        </div>
+        {openSection === 'settings' && (
+          <div style={{ padding: '0 16px 16px' }}>
+            <div className="toggle-row">
+              <div className="label">{t.more.lang}</div>
+              <div style={{ display: 'flex', gap: 4 }}>
+                <div className={'chip' + (lang === 'ru' ? ' active' : '')} style={{ padding: '6px 12px', fontSize: 13 }} onClick={() => setLang('ru')}>RU</div>
+                <div className={'chip' + (lang === 'by' ? ' active' : '')} style={{ padding: '6px 12px', fontSize: 13 }} onClick={() => setLang('by')}>BY</div>
+              </div>
+            </div>
+            <div className="toggle-row">
+              <div>
+                <div className="label">{t.more.theme}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-2)' }}>{t.more.themeDesc}</div>
+              </div>
+              <div className={'addon-toggle' + (theme === 'dark' ? ' on' : '')} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}></div>
+            </div>
+            {profile && (
+              <>
+                <input className="input" placeholder={t.more.phone} value={profile.phone || ''} readOnly style={{ marginTop: 8 }} />
+                <select className="input" value={profile.favBooth || ''} onChange={e => setProfile({ ...profile, favBooth: +e.target.value || null })}>
+                  <option value="">{t.more.favBooth}</option>
+                  {BOOTHS.map(b => <option key={b.id} value={b.id}>{b.name[lang]}</option>)}
+                </select>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="footer-note">
+        <div>{t.more.studyProject}</div>
+        <div className="version-badge">{t.more.version}</div>
+        <span className="partner-link" onClick={() => setShowPartner(true)}>{t.more.partnerLink}</span>
+      </div>
+
+      {showPartner && (
+        <div className="modal-backdrop" onClick={() => setShowPartner(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <h3>{t.more.partnerTitle}</h3>
+            {partnerSent ? (
+              <div style={{ textAlign: 'center', padding: '24px 0' }}>
+                <div style={{ fontSize: 48 }}>✓</div>
+                <div style={{ marginTop: 12, fontWeight: 600 }}>{t.more.partnerThanks}</div>
+              </div>
+            ) : (
+              <>
+                <input className="input" placeholder={t.more.partnerName} value={partnerData.name} onChange={e => setPartnerData({ ...partnerData, name: e.target.value })} />
+                <input className="input" placeholder={t.more.partnerOrg} value={partnerData.org} onChange={e => setPartnerData({ ...partnerData, org: e.target.value })} />
+                <input className="input" type="tel" placeholder={t.more.partnerPhone} value={partnerData.phone} onChange={e => setPartnerData({ ...partnerData, phone: e.target.value })} />
+                <textarea className="input" rows="3" placeholder={t.more.partnerComment} value={partnerData.comment} onChange={e => setPartnerData({ ...partnerData, comment: e.target.value })} style={{ resize: 'none' }}></textarea>
+                <button className="btn btn-primary" onClick={sendPartner}>{t.more.partnerSend}</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =========================================================
+   ГЛАВНОЕ ПРИЛОЖЕНИЕ
+   ========================================================= */
+function App() {
+  const [onboarded, setOnboarded] = useState(() => localStorage.getItem('pc_onboarded') === '1');
+  const [tab, setTab] = useState('map');
+  const [lang, setLang] = useState(() => localStorage.getItem('pc_lang') || 'ru');
+  const [theme, setTheme] = useState(() => localStorage.getItem('pc_theme') || 'light');
+  const [profile, setProfile] = useState(() => {
+    const s = localStorage.getItem('pc_profile');
+    return s ? JSON.parse(s) : null;
+  });
+  const [selectedBoothId, setSelectedBoothId] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  const t = I18N[lang];
+
+  useEffect(() => { localStorage.setItem('pc_lang', lang); }, [lang]);
+  useEffect(() => {
+    localStorage.setItem('pc_theme', theme);
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+  useEffect(() => { if (profile) localStorage.setItem('pc_profile', JSON.stringify(profile)); }, [profile]);
+
+  const finishOnboarding = () => {
+    localStorage.setItem('pc_onboarded', '1');
+    setOnboarded(true);
+  };
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2500);
+  };
+
+  const handleRated = () => {
+    showToast(t.clean.thanks);
+  };
+
+  if (!onboarded) {
+    return (
+      <AppContext.Provider value={{ t, lang, setLang, theme, setTheme, profile, setProfile }}>
+        <Onboarding onFinish={finishOnboarding} />
+      </AppContext.Provider>
+    );
+  }
+
+  const tabs = [
+    { id: 'map', label: t.tabs.map, icon: Icons.map },
+    { id: 'clean', label: t.tabs.clean, icon: Icons.clean },
+    { id: 'cab', label: t.tabs.cab, icon: Icons.cab },
+    { id: 'more', label: t.tabs.more, icon: Icons.more },
+  ];
+
+  return (
+    <AppContext.Provider value={{ t, lang, setLang, theme, setTheme, profile, setProfile }}>
+      <div className="app-shell">
+        <div className="screen" key={tab}>
+          {tab === 'map' && <MapTab onBoothSelect={(id) => { setSelectedBoothId(id); setTab('clean'); }} />}
+          {tab === 'clean' && <CleanTab selectedBoothId={selectedBoothId} setSelectedBoothId={setSelectedBoothId} onRated={handleRated} />}
+          {tab === 'cab' && <CabinetTab />}
+          {tab === 'more' && <MoreTab lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />}
+        </div>
+
+        <nav className="tabbar" role="tablist">
+          {tabs.map(tb => (
+            <button key={tb.id} className={'tab' + (tab === tb.id ? ' active' : '')} onClick={() => setTab(tb.id)} role="tab" aria-selected={tab === tb.id}>
+              <tb.icon />
+              <span>{tb.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {toast && <div className="toast">{toast}</div>}
+      </div>
+    </AppContext.Provider>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
